@@ -106,7 +106,7 @@ $env:VICTORY_FSR_VERSION = '3'
 $env:VICTORY_FSR_FRAMEGEN = '0'
 # threads=auto on 12 logical CPUs, inplace=1, output=native
 $env:VICTORY_WIDE_THREADS = '4'
-$env:VICTORY_INPLACE = '1'
+$env:VICTORY_INPLACE = '2'
 $env:VICTORY_OUTPUT = 'native'
 # extra= (launcher.txt)
 $env:VICTORY_THIN_SPLIT = '1'

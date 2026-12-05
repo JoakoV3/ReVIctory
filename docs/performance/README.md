@@ -214,6 +214,10 @@ de la tabla de arriba.
     #85 (SlotBits) se revirtió por conflicto con `claim_free_runs_in` y
     beneficio marginal. En `prs-dense` (manejando) se sintió bien y `prep/draw`
     2,45 vs 3,58; sin regresión percibida.
+22. **`VICTORY_INPLACE=2` se adopta** (ventanas + buffers del título en VRAM
+    directa), con el fix de #128: `inplace2-dense` p50 24,6 vs 23,5, p10 21,8
+    vs 20,0, `prep/draw` 2,38 vs 2,45, `thin/draw` 1,15 vs 1,29, y sin flash de
+    cielo negro ni artefactos. Default en `test-run.ps1` (`inplace=2`).
 
 ## Próximas pruebas
 
