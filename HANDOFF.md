@@ -287,6 +287,9 @@ En `C:\Games\ReVIctory-Src`:
   `VICTORY_RELAY` (on por default). `cardsteps-dense` dio 23,2 fps y
   `prep/draw` 1,18 igual que `ab-agresivo`: los card steps ya estaban activos
   en todas las corridas. No volver a "probarlo".
+- **`VICTORY_TEXTURE_STAGE_MS=24` adoptado** (default en `test-run.ps1` y
+  `launcher.txt`): `texstage-dense` 24,5 fps p50, 0 hitches, `prep` 8,5 ms;
+  la espera máxima por textura bajó 5→2 frames, sin pop-in notorio.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -294,9 +297,8 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. `VICTORY_TEXTURE_STAGE_MS=24` para los hitches de streaming.
-2. `VICTORY_CARD_BUFFERS_MIN_KB=64`, `VICTORY_LANE_CORE=1`.
-3. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
+1. `VICTORY_CARD_BUFFERS_MIN_KB=64`, `VICTORY_LANE_CORE=1`.
+2. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
 4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
    el harness ya pone); `VICTORY_VEHICLE_LOD_BIAS=1.5`.
 5. LOD/cull más decidido (`LOD_SCALE=0.45`, `SMALL_CULL=2.8`), midiendo pop-in.

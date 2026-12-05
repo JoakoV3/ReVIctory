@@ -168,6 +168,12 @@ de la tabla de arriba.
     `cardsteps-dense` = 23,2 fps y `prep/draw` 1,18 igual que `ab-agresivo`;
     no midió nada nuevo. Sirve como calibración de ruido: p50 varía ~0,1–0,4.
     Los "card steps" ya estaban activos en todas las corridas anteriores.
+13. **`VICTORY_TEXTURE_STAGE_MS=24` se adopta** para los lagazos de
+    streaming: `texstage-dense` 24,5 fps p50 (vs 23,3), 0 hitches, `prep`
+    8,5 ms (−2,4 ms). El efecto de mecanismo es claro: la espera **más larga**
+    por textura bajó de 5→2 frames y el título pasó de ~550 a ~300 ms sin
+    volver a mirar; a cambio la textura aparece 0,72 frames después (vs 0,50)
+    y el usuario no vio pop-in. Queda como base del harness y de `launcher.txt`.
 
 ## Próximas pruebas
 
@@ -181,7 +187,8 @@ de la tabla de arriba.
   escena densa y sin ganancia. Queda default off.
 - ~~`VICTORY_CARD_STEPS=2`~~: switch muerto; `stage()` depende de
   `VICTORY_RELAY` (on por default). Ya estaba activo; no probar más.
-- `VICTORY_TEXTURE_STAGE_MS=24` para los hitches de streaming.
+- ~~`VICTORY_TEXTURE_STAGE_MS=24`~~: **adoptado** como default (suaviza los
+  lagazos de streaming sin pop-in notorio).
 - `VICTORY_CARD_BUFFERS_MIN_KB=64`; después `VICTORY_CARD_ALL=1` por separado.
 - `VICTORY_LANE_CORE=1`.
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la

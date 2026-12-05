@@ -69,6 +69,9 @@ $env:VICTORY_JOIN_SEND = '1'
 # STREAM
 $env:VICTORY_TITLE_STREAM_RING = '32'
 $env:VICTORY_TITLE_TEX_JOB_CAPS = '2'
+# Texture staging budget: 24 ms spreads uploads over more frames (adopted
+# after texstage-dense: longest texture wait 5 -> 2 frames, no visual issue).
+$env:VICTORY_TEXTURE_STAGE_MS = '24'
 # SOFT
 $env:VICTORY_SOFT_PAGES = '1'
 $env:VICTORY_SOFT_TITLE_MAPS = '2'
