@@ -120,16 +120,20 @@ adapter=
 inplace=1
 threads=auto
 log=1
-skip_intro=0
-prepare=0
+skip_intro=1
+prepare=1
 prompts=
 save_profile=
-extra=VICTORY_THIN_SPLIT=1; VICTORY_PLANE_NOW=0
+extra=VICTORY_THIN_SPLIT=1; VICTORY_PLANE_NOW=0; VICTORY_LOD_SCALE=0.5; VICTORY_SMALL_CULL=2.5
 ```
 
-- `threads=auto` en 12 lógicos = **9 thin / 4 wide**.
-- `threads=max` = **12 thin / 6 wide**.
-- `prepare=0`: auto-warm apagado.
+- `threads=auto` en 12 lógicos = **9 thin / 4 wide**. Adoptado tras el A/B
+  quieto: 9/4 **23,0 fps**, 12/6 22,1, 6/3 21,1. Respaldo:
+  `launcher.txt.bak-before-threads-auto`.
+- **LOD 0.5 + small cull 2.5** adoptados (+16% fps vs 1.0/1.0, −19% draws).
+  Respaldo: `launcher.txt.bak-before-lodcull`.
+- `prepare=1`: auto-warm antes de jugar. `skip_intro=1`.
+- `threads=max` = 12 thin / 6 wide (probado, no adoptado).
 - **No editar `launcher.txt` con el launcher abierto**: lo reescribe al cerrar.
 
 ### Saves

@@ -96,6 +96,22 @@ quieta sin frames con pipelines compilándose (detalle en
 casi no suma sobre la agresiva: +0,2 FPS (dentro del ruido), −6% draws. No
 compensa lo que se pierde en la imagen: **no adoptada**.
 
+### A/B de hilos de traducción (con LOD agresivo, quieto)
+
+| Corrida | thin / wide | FPS | Draws | prep | thin | idle (espera al juego) |
+|---|---|---:|---:|---:|---:|---:|
+| ab-hilos-menos (`play-1796454868`) | 6 / 3 | 21,1 | 10.012 | 12,6 ms | 17,3 ms | 9,4 ms |
+| **ab-agresivo** (`play-1796453883`) | **9 / 4** (auto) | **23,0** | 10.098 | 11,3 ms | 11,0 ms | 12,2 ms |
+| ab-hilos-max (`play-1796454742`) | 12 / 6 (max) | 22,1 | 9.685 | 10,7 ms | 8,4 ms | 15,8 ms |
+
+Con 12/6 las listas se traducen más rápido (`thin` 8,4 ms) pero el lane espera
+más al juego (`idle` 15,8 ms): los hilos de más le quitan CPU a los del
+título y el saldo es peor. Con 6/3 falta traducción. **9/4 (auto) es el mejor
+punto**. Salvedad: las dos de hilos corrieron con la ventana sin foco y la de
+9/4 con foco.
+**Adoptado**: `threads=auto` en `launcher.txt` (antes `max`; respaldo
+`launcher.txt.bak-before-threads-auto`).
+
 **Adoptada la agresiva** (visualmente aceptable): va en `extra=` de
 `launcher.txt` (respaldo `launcher.txt.bak-before-lodcull`) y en
 `test-run.ps1`. Las corridas desde entonces dibujan ~19% menos draws que las
@@ -144,7 +160,7 @@ de la tabla de arriba.
 - Tuning de streaming: `VICTORY_DSTORAGE_WORKERS`, `_PRIORITY`,
   `VICTORY_TITLE_TEX_JOB_CAPS`, staging, para los picos de ~60 ms.
 - `VICTORY_THIN_ORDER=0` con caché caliente y misma ruta.
-- `VICTORY_THIN_THREADS=12` + `VICTORY_WIDE_THREADS=6` (`threads=max`).
+- ~~`threads=max` (12/6)~~: probado quieto, peor que auto (9/4).
 - ~~LOD/cull A/B~~: hecho, adoptado 0.5/2.5.
 - ~~`VICTORY_STATS_LOG=1` y memos de `State::tables`~~: hecho, en su piso.
 - ~~Calidad del título (`VICTORY_TITLE_QUALITY`)~~: probado árboles, decals,
