@@ -1023,3 +1023,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 13:39:06.094 | 21.80 | 45.90 | 16.40 | 8.00 | 7.10 | 7529 |
 | 13:38:35.404 | 22.30 | 44.80 | 15.30 | 9.10 | 7.10 | 6511 |
 
+
+## drive-lodbias
+
+- **Log:** `play-1796488884.log`
+- **Ventana:** 13:41:30.932 → 13:43:45.642 (2.2 min)
+- **Muestras:** 27 totales; 17 con draws ≥ 500; 13 con `pipe=0`
+- **Notas:** VICTORY_VEHICLE_LOD_BIAS=1.5
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 20.90 / 17.70 / 21.31 |
+| Draws medios | 6923.85 |
+| prep / thin / idle | 17.68 / 11.13 / 7.38 ms |
+| prep/draw / thin/draw | 2.55 / 1.61 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 20.90 / 17.70 |
+| prep/draw / thin/draw limpio | 2.55 / 1.61 µs |
+| GPU | 0.03 ms |
+| Pipelines | 4469 desde caché del driver, 0 recompiladas por el driver, 1 creadas desde caché, **6 frescas** (11.30 s, la más larga 4598.00 ms) |
+| First binds | 3717 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 13:43:25.153 | 12.70 | 78.70 | 23.70 | 20.70 | 9.60 | 9109 |
+| 13:43:19.959 | 14.70 | 68.20 | 25.90 | 21.00 | 9.30 | 10170 |
+| 13:43:45.642 | 17.70 | 56.40 | 21.70 | 14.90 | 7.50 | 9243 |
+| 13:42:59.370 | 19.60 | 51.00 | 20.80 | 8.00 | 9.00 | 7258 |
+| 13:43:04.597 | 19.60 | 50.90 | 18.60 | 13.60 | 6.70 | 7480 |
+

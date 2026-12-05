@@ -204,6 +204,10 @@ de la tabla de arriba.
     fluidas. Queda de default en `test-run.ps1` y `launcher.txt`. Pendiente:
     los bajones al **manejar/chocar** (probablemente compilaciones frescas de
     efectos + streaming de zona nueva; re-medir con el caché ya caliente).
+20. **`VICTORY_VEHICLE_LOD_BIAS=1.5` se descarta**: en `drive-lodbias` se
+    sintió **peor en general** (manejar, mover cámara, caminar), con el
+    detalle de vehículos más notorio y sin ganar fluidez. No adoptar; el
+    perfil visual queda sin vehicle bias.
 
 ## Próximas pruebas
 

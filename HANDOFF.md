@@ -323,7 +323,7 @@ Todas las corridas están en
 
 1. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage
    (los lagazos que quedan son de transición, no de steady-state).
-2. `VICTORY_VEHICLE_LOD_BIAS=1.5`; después `VICTORY_JOIN_LISTS=96`.
+2. `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que el harness ya pone).
 3. Código: `TAKE_BLOCKS`, `VIEW_SHAPES`+`FxHasher`, `SHARED_TABLES`,
    `PLACED_FILLS`/`DUE_INDEX` para hitches; después `State::tables`/`mirror_inner`.
 
