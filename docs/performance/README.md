@@ -222,6 +222,15 @@ de la tabla de arriba.
     por rango en vez de uno global, apuntando a la contención mientras
     streamea. `mapranges-dense` se sintió bien, sin flicker ni artefactos, 0
     hitches (`thin/draw` 1,15). `=0` restaura el lock global si hiciera falta.
+24. **PGO adoptado localmente** (`-Cprofile-use`): mismo código, mejor layout.
+    `pgo-dense` p50 26,5 vs 24,6, **p10 24,8 vs 21,8**, `prep/draw` 1,96 vs
+    2,38; en 6-8k p50 26,7 vs 24,6. Exe activo en `target\release\victory.exe`
+    (114,3 MB), backup en `victory.pre-pgo.exe`. Perfil en `target\pgo-data`.
+    Caveats del script #99 en Windows: (a) `ErrorActionPreference=Stop` aborta
+    con el stderr de cargo — correr el cargo a mano; (b) el bench salía por
+    `ExitProcess` y no escribía el `.profraw` — parchear el `Exit` para llamar
+    `__llvm_profile_write_file()`; (c) `llvm-profdata` debe ser el de la
+    toolchain **1.98.1** (el de `stable` no lee el formato v10).
 
 ## Próximas pruebas
 

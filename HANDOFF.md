@@ -314,6 +314,11 @@ En `C:\Games\ReVIctory-Src`:
 - **#107 (`VICTORY_MAPPING_RANGES`) ON por default**: locks de mapeo por rango
   (no uno global) para la contención al streamear. `mapranges-dense` se sintió
   bien, sin artefactos; `=0` restaura el lock global.
+- **PGO adoptado localmente** (`-Cprofile-use`): `pgo-dense` p50 26,5 vs 24,6,
+  p10 24,8 vs 21,8, `prep/draw` 1,96 vs 2,38. Exe activo 114,3 MB; backup en
+  `target\release\victory.pre-pgo.exe`; perfil en `target\pgo-data`. Para
+  rehacerlo: ver caveats en `docs/performance/README.md` (#99 en Windows
+  necesita cargo a mano, write explícito del perfil y `llvm-profdata` 1.98.1).
 - **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
   VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
   (velocímetro/phone/free-cam). Se tomó de upstream el subsistema
