@@ -188,6 +188,11 @@ de la tabla de arriba.
 16. **`VICTORY_LANE_CORE=1` empeora**: en 4-6k, 27,0 fps y `thin` 10,0 ms vs
     29,9 / 3,9 de `cardall`. Reservar un núcleo al lane deja a los 9 hilos de
     `thin` con menos CPU; el `idle` baja pero el frame neto sube. Default off.
+17. **LOD/cull 0,45/2,8 se adopta**: `lodagr-dense` quitó ~12% de draws y en
+    4-6k dio **30,0 constantes** (p10 30,0, thin 0,9 ms, idle 21,5 ms). Como
+    el juego está capeado a 30, el ahorro se ve como frames clavados y más
+    `idle`, no como p50 >30. El p10 global bajó porque se movió la cámara, no
+    por el LOD. Sin pop-in reportado. En 10k+ sigue ~21 fps.
 
 ## Próximas pruebas
 

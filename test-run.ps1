@@ -112,8 +112,8 @@ $env:VICTORY_OUTPUT = 'native'
 $env:VICTORY_THIN_SPLIT = '1'
 $env:VICTORY_PLANE_NOW = '0'
 # LOD/cull fixed after the A/B of 2026-12-05 (ab-agresivo: +16 % fps, -19 % draws)
-$env:VICTORY_LOD_SCALE = '0.5'
-$env:VICTORY_SMALL_CULL = '2.5'
+$env:VICTORY_LOD_SCALE = '0.45'
+$env:VICTORY_SMALL_CULL = '2.8'
 # job_env always sets this for children
 $env:VICTORY_GAME_DIR = Split-Path $game
 $env:VICTORY_LOG_FILE = $logFile
