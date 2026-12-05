@@ -5804,8 +5804,9 @@ impl State {
         let key = (words, kind, STORES.get(), tested.0);
         let now = MemoStamp::now(list);
         let buf_epoch = list.buffer_epoch();
+        let kept = self.entries_ready.get(&key).copied();
         if memo_on()
-            && let Some(&(stamp, depth, _, tex_epoch)) = self.entries_ready.get(&key)
+            && let Some((stamp, depth, _, tex_epoch)) = kept
             && stamp.epoch == if tex_epoch { now.epoch } else { buf_epoch }
             && stamp.copies == now.copies
             && stamp.moment == now.moment
@@ -5816,6 +5817,15 @@ impl State {
             memo_count(Memo::Entry, true);
             return;
         }
+        entry_miss(match kept {
+            None => EntryMiss::New,
+            Some((stamp, _, _, tex_epoch)) if stamp.epoch != if tex_epoch { now.epoch } else { buf_epoch } => {
+                if tex_epoch { EntryMiss::Epoch } else { EntryMiss::BufferEpoch }
+            }
+            Some((stamp, ..)) if stamp.copies != now.copies => EntryMiss::Copies,
+            Some((stamp, ..)) if stamp.moment >> 32 != now.moment >> 32 => EntryMiss::Frame,
+            Some(_) => EntryMiss::Tenth,
+        });
         TESTED_DEPTH.set((tested.0, false));
         let tex_epoch = readable(list, kind, view);
         let depth = TESTED_DEPTH.get().1;
@@ -7401,6 +7411,46 @@ fn memo_count(memo: Memo, hit: bool) {
     });
 }
 
+/// Why [`State::entry_readable`] found no memo it could use: none kept for the
+/// record in this list, or one kept before the list's epoch (textures) or
+/// buffer epoch moved, the tables of copies changed (anywhere), the frame
+/// turned, or only the tenth of a second of [`crate::host::moment`] did.
+#[derive(Clone, Copy)]
+enum EntryMiss {
+    New,
+    Epoch,
+    BufferEpoch,
+    Copies,
+    Frame,
+    Tenth,
+}
+
+const ENTRY_MISSES: usize = 6;
+
+/// Per [`EntryMiss`], since the last frame line.
+static ENTRY_MISS_COUNTS: [AtomicU64; ENTRY_MISSES] = [const { AtomicU64::new(0) }; ENTRY_MISSES];
+
+thread_local! {
+    /// [`ENTRY_MISS_COUNTS`] of this thread not added yet, and their sum (as
+    /// `MEMO_HERE`).
+    static ENTRY_MISS_HERE: [std::cell::Cell<u32>; ENTRY_MISSES + 1] = const { [const { std::cell::Cell::new(0) }; ENTRY_MISSES + 1] };
+}
+
+fn entry_miss(why: EntryMiss) {
+    ENTRY_MISS_HERE.with(|here| {
+        let one = &here[why as usize];
+        one.set(one.get() + 1);
+        let all = &here[ENTRY_MISSES];
+        all.set(all.get() + 1);
+        if all.get() >= 1024 {
+            for (i, n) in here[..ENTRY_MISSES].iter().enumerate() {
+                ENTRY_MISS_COUNTS[i].fetch_add(u64::from(n.take()), Ordering::Relaxed);
+            }
+            all.set(0);
+        }
+    });
+}
+
 /// For the frame line of the translating threads (`crate::list::thin`): per
 /// frame, of each memo, the work found done already and all asked for.
 pub(crate) fn memo_line(frames: f64) -> String {
@@ -7414,10 +7464,17 @@ pub(crate) fn memo_line(frames: f64) -> String {
         })
         .collect();
     let tables = TABLE_COUNTS.each_ref().map(|c| c.swap(0, Ordering::Relaxed));
+    let misses = ENTRY_MISS_COUNTS.each_ref().map(|c| c.swap(0, Ordering::Relaxed) as f64 / frames);
     format!(
-        "{}{}; tables made afresh {:.0}, found made in their list {:.0}, title slots copied from the mirror cache {:.0} (VICTORY_MIRROR_CACHE), with constant buffers kept direct at the title's slots {:.0} ({}) (list views full {}; lists holding what they show, VICTORY_LIST_HOLDS: {}; their slots made null and let go in {:.2} ms)",
+        "{}{} (table entries gone through again: new in the list {:.0}, list changed {:.0}, list's buffers changed {:.0}, copies changed {:.0}, next frame {:.0}, next tenth {:.0}); tables made afresh {:.0}, found made in their list {:.0}, title slots copied from the mirror cache {:.0} (VICTORY_MIRROR_CACHE), with constant buffers kept direct at the title's slots {:.0} ({}) (list views full {}; lists holding what they show, VICTORY_LIST_HOLDS: {}; their slots made null and let go in {:.2} ms)",
         parts.join(", "),
         if memo_on() { "" } else { " (off: all done again)" },
+        misses[0],
+        misses[1],
+        misses[2],
+        misses[3],
+        misses[4],
+        misses[5],
         tables[0] as f64 / frames,
         tables[1] as f64 / frames,
         crate::descriptor::host::mirror_hits() as f64 / frames,
