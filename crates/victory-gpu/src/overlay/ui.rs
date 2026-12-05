@@ -1818,6 +1818,13 @@ fn lighting_tab(ui: &mut egui::Ui, state: &mut MenuState, ambient_on: bool, insp
         Some(("Prevents sky bleed on indoor floors when RT is off", DIM)),
         inspector,
     );
+    entry_row_by_name(
+        ui,
+        state,
+        "VICTORY_AMBIENT_WINDOW_AIR",
+        Some(("Window haze fix: no white haze over windows seen from inside", DIM)),
+        inspector,
+    );
 
     ui.add_space(8.0);
     ui.horizontal(|ui| {
