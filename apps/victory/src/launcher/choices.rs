@@ -3,8 +3,6 @@
 
 use std::collections::BTreeMap;
 
-use victory_core::i18n::tr;
-use victory_core::ui_format;
 use victory_shader::emit::host::GpuVendor;
 
 pub(super) type Set = &'static [(&'static str, &'static str)];
@@ -147,7 +145,6 @@ pub(super) struct Choices {
     pub borderless: bool,
     pub ray_tracing: bool,
     pub pc_quality: bool,
-    pub amd_antilag2: bool,
     pub fast: bool,
     pub stream: bool,
     pub soft: bool,
@@ -178,41 +175,41 @@ pub(super) struct Choices {
 }
 
 pub(super) const PROFILES: [(&str, &str); 6] = [
-    ("off", "launcher.game_s_own_upscaler"),
-    ("quality", "launcher.quality_1440p_to_4k"),
-    ("balanced", "launcher.balanced_1270p_to_4k"),
-    ("performance", "launcher.performance_1080p_to_4k"),
-    ("ultra-performance", "launcher.ultra_performance_720p_to_4k"),
-    ("native", "launcher.native_100_native_aa"),
+    ("off", "Game's own upscaler"),
+    ("quality", "Quality (1440p to 4K)"),
+    ("balanced", "Balanced (1270p to 4K)"),
+    ("performance", "Performance (1080p to 4K)"),
+    ("ultra-performance", "Ultra Performance (720p to 4K)"),
+    ("native", "Native (100% Native AA)"),
 ];
 pub(super) const CAPS: [(&str, &str); 4] =
-    [("33.333", "launcher.fps.30"), ("25.000", "launcher.fps.40"), ("16.667", "launcher.fps.60"), ("0.000", "common.uncapped")];
+    [("33.333", "30 fps"), ("25.000", "40 fps"), ("16.667", "60 fps"), ("0.000", "Uncapped")];
 /// Output resolution presets offered in the Graphics tab (`key`, `label`).
 /// Empty key (`""`) leaves the title at stock 4K (`3840x2160`) without patching
 /// `VICTORY_OUTPUT`; `"native"` resolves the primary monitor's exact size.
 pub(super) const OUTPUT_RESOLUTIONS: [(&str, &str); 13] = [
-    ("", "launcher.3840x2160_4k_default"),
-    ("native", "launcher.native_monitor"),
-    ("1280x720", "launcher.resolution.720p"),
-    ("1920x1080", "launcher.resolution.1080p"),
-    ("2560x1440", "launcher.resolution.1440p"),
-    ("1920x1200", "launcher.resolution.1920x1200"),
-    ("2560x1600", "launcher.resolution.2560x1600"),
-    ("2560x1080", "launcher.2560x1080_21_9_ultrawide"),
-    ("3440x1440", "launcher.3440x1440_21_9_ultrawide"),
-    ("3840x1600", "launcher.3840x1600_21_9_ultrawide"),
-    ("3840x1080", "launcher.3840x1080_32_9_super_uw"),
-    ("5120x1440", "launcher.5120x1440_32_9_super_uw"),
-    ("5120x2160", "launcher.resolution.5k2k"),
+    ("", "3840\u{00d7}2160 (4K \u{00b7} Default)"),
+    ("native", "Native (Monitor)"),
+    ("1280x720", "1280\u{00d7}720 (720p \u{00b7} 16:9)"),
+    ("1920x1080", "1920\u{00d7}1080 (1080p \u{00b7} 16:9)"),
+    ("2560x1440", "2560\u{00d7}1440 (1440p \u{00b7} 16:9)"),
+    ("1920x1200", "1920\u{00d7}1200 (16:10)"),
+    ("2560x1600", "2560\u{00d7}1600 (16:10)"),
+    ("2560x1080", "2560\u{00d7}1080 (21:9 Ultrawide)"),
+    ("3440x1440", "3440\u{00d7}1440 (21:9 Ultrawide)"),
+    ("3840x1600", "3840\u{00d7}1600 (21:9 Ultrawide)"),
+    ("3840x1080", "3840\u{00d7}1080 (32:9 Super UW)"),
+    ("5120x1440", "5120\u{00d7}1440 (32:9 Super UW)"),
+    ("5120x2160", "5120\u{00d7}2160 (21:9 5K2K)"),
 ];
-pub(super) const INPLACE_MODES: [&str; 3] = ["common.off", "launcher.windows_1", "launcher.windows_buffers_2"];
+pub(super) const INPLACE_MODES: [&str; 3] = ["Off", "Windows (1)", "Windows + Buffers (2)"];
 /// Saved keys and display labels for the CPU-scaled worker thread stepper.
 pub(super) const THREAD_PROFILES: [(&str, &str); 5] = [
-    ("auto", "launcher.auto"),
-    ("low", "common.low"),
-    ("medium", "common.medium"),
-    ("high", "common.high"),
-    ("max", "launcher.max"),
+    ("auto", "Auto"),
+    ("low", "Low"),
+    ("medium", "Medium"),
+    ("high", "High"),
+    ("max", "Max"),
 ];
 /// Saved keys and display labels for the in-game button prompt icons (`VICTORY_PROMPTS`).
 pub(super) const PROMPT_STYLES: [(&str, &str); 3] = [
@@ -260,7 +257,6 @@ impl Default for Choices {
             borderless: false,
             ray_tracing: false,
             pc_quality: true,
-            amd_antilag2: false,
             fast: true,
             stream: true,
             soft: true,
@@ -300,14 +296,14 @@ impl Choices {
         if !self.series_s {
             return None;
         }
-        let held = tr("launcher.1920x1080_on_series_s");
+        let held = "1920\u{00d7}1080 on Series S";
         let key = key.trim();
         if key.is_empty() {
-            return Some(tr("launcher.1920x1080_series_s_default").to_owned());
+            return Some("1920\u{00d7}1080 (Series S \u{00b7} Default)".to_owned());
         }
         if key.eq_ignore_ascii_case("native") {
             let (w, h) = victory_loader::resolution::primary_monitor_size()?;
-            return (w > 1920 || h > 1080).then(|| ui_format!("launcher.native_held", held = held));
+            return (w > 1920 || h > 1080).then(|| format!("Native ({held})"));
         }
         let (w, h) = victory_loader::resolution::parse_output(key)?;
         (w > 1920 || h > 1080).then(|| format!("{w}\u{00d7}{h} ({held})"))
@@ -402,7 +398,6 @@ impl Choices {
         c.borderless = on("borderless", c.borderless);
         c.ray_tracing = on("ray_tracing", c.ray_tracing);
         c.pc_quality = on("pc_quality", c.pc_quality);
-        c.amd_antilag2 = on("amd_antilag2", c.amd_antilag2);
         c.fast = on("fast", c.fast);
         c.stream = on("stream", c.stream);
         c.soft = on("soft", c.soft);
@@ -466,7 +461,6 @@ impl Choices {
             ("borderless", bit(self.borderless)),
             ("ray_tracing", bit(self.ray_tracing)),
             ("pc_quality", bit(self.pc_quality)),
-            ("amd_antilag2", bit(self.amd_antilag2)),
             ("fast", bit(self.fast)),
             ("stream", bit(self.stream)),
             ("soft", bit(self.soft)),
@@ -593,7 +587,6 @@ impl Choices {
             set("VICTORY_ULTRAWIDE", "1");
         }
         set("VICTORY_FRAME_INTERVAL_MS", &self.cap);
-        set("VICTORY_AMD_ANTILAG2", if self.amd_antilag2 { "1" } else { "0" });
         // Series S mode at the console's own output size, whatever the
         // settings a Series X run saved: larger ones do not start there.
         if self.series_s && (eff_w, eff_h) != self.chosen_output() {
@@ -669,7 +662,6 @@ mod tests {
             borderless: true,
             ray_tracing: true,
             pc_quality: false,
-            amd_antilag2: true,
             fast: false,
             stream: false,
             soft: false,
@@ -690,8 +682,6 @@ mod tests {
         assert!(menu.contains("cheats=1\n"), "the menu's other settings stay: {menu}");
         assert_eq!(Choices::read(&c.own(), &menu), c);
         assert_eq!(Choices::read("", ""), Choices::default());
-        assert_eq!(Choices::default().settings(false)["VICTORY_AMD_ANTILAG2"], "0");
-        assert_eq!(Choices::read("amd_antilag2=1\n", "").settings(false)["VICTORY_AMD_ANTILAG2"], "1");
         // Auto-detect enables NVIDIA mode, DLSS, DLSS FG (2x), and safe in-place on NVIDIA GPUs.
         let nv = Choices::read_for("", "", Some(GpuVendor::Nvidia));
         assert!(nv.nvidia && !nv.fsr4 && nv.dlss && nv.dlss_fg == 2 && nv.framegen_3 && nv.inplace == 0);
@@ -820,10 +810,8 @@ mod tests {
         assert_eq!(ss["VICTORY_OUTPUT"], "1920x1080");
         // (And the output list says so for the entries that do not stand there.)
         let s_mode = Choices { series_s: true, ..Choices::default() };
-        victory_core::i18n::with_language(victory_core::i18n::Language::English, || {
-            assert_eq!(s_mode.series_s_output_label("").as_deref(), Some("1920\u{00d7}1080 (Series S \u{00b7} Default)"));
-            assert_eq!(s_mode.series_s_output_label("2560x1440").as_deref(), Some("2560\u{00d7}1440 (1920\u{00d7}1080 on Series S)"));
-        });
+        assert_eq!(s_mode.series_s_output_label("").as_deref(), Some("1920\u{00d7}1080 (Series S \u{00b7} Default)"));
+        assert_eq!(s_mode.series_s_output_label("2560x1440").as_deref(), Some("2560\u{00d7}1440 (1920\u{00d7}1080 on Series S)"));
         assert_eq!(s_mode.series_s_output_label("1280x720"), None);
         assert_eq!(s_mode.series_s_output_label("1920x1080"), None);
         assert_eq!(Choices::default().series_s_output_label("2560x1440"), None);
