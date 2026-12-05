@@ -1,0 +1,4 @@
+﻿date=2026-12-05T04:24:15
+hvci_enabled=1
+hvci_locked=
+vbs_enabled=1

@@ -1,0 +1,6 @@
+﻿[04:24:15] Antes: HVCI=1 Locked= VBS=1
+[04:24:15] Memory Integrity / HVCI: Enabled=0
+[04:24:15] VBS: EnableVirtualizationBasedSecurity=0
+[04:24:15] bcdedit hypervisorlaunchtype off: La operación se completó correctamente.
+[04:24:15] Listo. Reinicia Windows y verifica con tools\vbs-status.ps1.
+[04:24:15] Para revertir: tools\vbs-on.ps1 (admin) y reiniciar.

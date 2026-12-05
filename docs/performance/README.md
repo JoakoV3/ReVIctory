@@ -155,6 +155,10 @@ de la tabla de arriba.
 
 ## Próximas pruebas
 
+- **VBS/HVCI apagado** (2026-12-05 04:24, reinicio 04:25): `VirtualizationBasedSecurityStatus=0`,
+  `SecurityServicesRunning=0`, `HypervisorPresent=False`. Falta medir
+  `vbs-off` (misma ruta/quieto 90 s) contra `ab-agresivo`; detalle en
+  [`vbs-off.md`](vbs-off.md).
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
   misma ruta para ver si el lagazo de 743 ms baja.
 - Tuning de streaming: `VICTORY_DSTORAGE_WORKERS`, `_PRIORITY`,

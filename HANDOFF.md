@@ -243,6 +243,11 @@ En `C:\Games\ReVIctory-Src`:
   .\tools\hitch-report.ps1 -Log "$env:LOCALAPPDATA\revictory\logs\play-XXXX.log"
   ```
 
+- **`tools/vbs-off.ps1` / `vbs-on.ps1` / `vbs-status.ps1`** — apagan,
+  revierten y verifican VBS/HVCI. `vbs-off` requiere admin y reinicio; los
+  valores originales quedan en `vbs-off-backup.txt`. Detalle:
+  [`docs/performance/vbs-off.md`](docs/performance/vbs-off.md).
+
 ---
 
 ## 8. Estado actual y pruebas pendientes
@@ -263,6 +268,10 @@ En `C:\Games\ReVIctory-Src`:
   8 pipelines frescas. **1 lagazo de 743 ms** en una transición (2.356 first
   binds, 64 shaders, 2 Bink, streaming) y 2 de ~60 ms por streaming. No es el
   reset de `MirrorCache`; los lagazos restantes son de carga.
+- **VBS/HVCI apagado** (04:24, reinicio 04:25): `HVCI=0`, `VBS=0`,
+  `VirtualizationBasedSecurityStatus=0`, `HypervisorPresent=False`. Scripts:
+  `tools/vbs-off.ps1` / `vbs-on.ps1` / `vbs-status.ps1`; respaldo
+  `vbs-off-backup.txt`. Falta medir la corrida `vbs-off`.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -270,16 +279,18 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. `WARM ALL` (o `WARM USED` tras visitar la transición) y repetir la ruta
+1. Medir `vbs-off` (misma ruta, quieto 90 s, foco) y comparar con
+   `ab-agresivo` (23,0 fps) / `ab-hilos-max`.
+2. `WARM ALL` (o `WARM USED` tras visitar la transición) y repetir la ruta
    para ver si baja el lagazo de 743 ms. Probar también tuning de
    DirectStorage (`_WORKERS`, `_PRIORITY`, `VICTORY_TITLE_TEX_JOB_CAPS`).
-2. `VICTORY_THIN_ORDER=0`.
-3. `VICTORY_THIN_THREADS=12` + `VICTORY_WIDE_THREADS=6` (`threads=max`).
-4. LOD/cull más decidido o A/B controlado (`LOD_SCALE=0.85`,
-   `SMALL_CULL=1.35`), midiendo pop-in.
-5. Opcional diagnóstico: `VICTORY_STATS_LOG=1` en un run corto para desglosar
-   `prep`.
-6. Después: optimizar `State::tables`/`mirror_inner` (~22% del proceso).
+3. `VICTORY_THIN_ORDER=0`.
+4. ~~`threads=max`~~: probado, peor que auto; adoptado 9/4.
+5. `VICTORY_LANE_CORE=1`, `VICTORY_JOIN_LISTS=96` y
+   `VICTORY_VEHICLE_LOD_BIAS=1.5` (sin probar).
+6. LOD/cull más decidido o A/B controlado (`LOD_SCALE=0.45`,
+   `SMALL_CULL=2.8`), midiendo pop-in.
+7. Después: optimizar `State::tables`/`mirror_inner` (~22% del proceso).
 
 ### Criterio de comparación
 
