@@ -218,6 +218,10 @@ de la tabla de arriba.
     directa), con el fix de #128: `inplace2-dense` p50 24,6 vs 23,5, p10 21,8
     vs 20,0, `prep/draw` 2,38 vs 2,45, `thin/draw` 1,15 vs 1,29, y sin flash de
     cielo negro ni artefactos. Default en `test-run.ps1` (`inplace=2`).
+23. **#107 (`VICTORY_MAPPING_RANGES`) queda ON** (su default): locks de mapeo
+    por rango en vez de uno global, apuntando a la contención mientras
+    streamea. `mapranges-dense` se sintió bien, sin flicker ni artefactos, 0
+    hitches (`thin/draw` 1,15). `=0` restaura el lock global si hiciera falta.
 
 ## Próximas pruebas
 

@@ -311,6 +311,9 @@ En `C:\Games\ReVIctory-Src`:
 - **`VICTORY_INPLACE=2` adoptado** (con el fix de #128): `inplace2-dense`
   p50 24,6 vs 23,5, p10 21,8 vs 20,0, `prep/draw` 2,38, `thin/draw` 1,15;
   sin flash de cielo negro. Default `inplace=2`.
+- **#107 (`VICTORY_MAPPING_RANGES`) ON por default**: locks de mapeo por rango
+  (no uno global) para la contención al streamear. `mapranges-dense` se sintió
+  bien, sin artefactos; `=0` restaura el lock global.
 - **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
   VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
   (velocímetro/phone/free-cam). Se tomó de upstream el subsistema
