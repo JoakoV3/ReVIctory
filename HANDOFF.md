@@ -308,6 +308,10 @@ En `C:\Games\ReVIctory-Src`:
   launcher/overlay/UI; se perdió KeyHint/pad/i18n (cosmético). El traductor
   cambió (`fp=957a3c72932a0eea`), así que **hay que re-warm**
   (`victory.exe warm --used`) antes de medir.
+- **Shimmer/vidrios parpadeando = preexistente**, no del merge: con settings
+  casi stock (`visual-stock`) se ve igual y rinde peor (27,5 fps). Track
+  aparte (TAA a 30 fps o pop-in de LOD); no se persigue con switches de
+  memoria.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y

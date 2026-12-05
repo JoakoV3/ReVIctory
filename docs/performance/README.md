@@ -193,6 +193,11 @@ de la tabla de arriba.
     el juego está capeado a 30, el ahorro se ve como frames clavados y más
     `idle`, no como p50 >30. El p10 global bajó porque se movió la cámara, no
     por el LOD. Sin pop-in reportado. En 10k+ sigue ~21 fps.
+18. **El shimmer/vidrios parpadeando es preexistente**, no del merge: en
+    `visual-stock` (con `TEXTURE_STAGE_MS=250`, `CARD_ALL=0`, `MIN_KB=256`,
+    `INPLACE=0`, `THIN_SPLIT=0`) se ve **igual**, y rinde peor (27,5 fps,
+    `thin` 20 ms). Es un track aparte (posible TAA a 30 fps o pop-in de LOD),
+    no se persigue tocando los switches de memoria.
 
 ## Próximas pruebas
 
