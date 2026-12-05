@@ -174,6 +174,12 @@ de la tabla de arriba.
     por textura bajó de 5→2 frames y el título pasó de ~550 a ~300 ms sin
     volver a mirar; a cambio la textura aparece 0,72 frames después (vs 0,50)
     y el usuario no vio pop-in. Queda como base del harness y de `launcher.txt`.
+14. **`VICTORY_CARD_BUFFERS_MIN_KB=64` se adopta**: `cardmin-dense` fue una
+    corrida **quieto 11 min** (105 frames): p50 **26,0**, p10 22,7, 0 hitches.
+    En buckets emparejados por draws gana ~+1,3 fps (6-8k: 26,0 vs 24,7;
+    8-10k: 24,8 interpolado vs ~23,5). Costo conocido: `readback` sube a
+    ~2 ms/frame (vs ~0,3). Aun así el frame neto es más rápido y el p10
+    mejora; revisar el readback si en otra escena molesta.
 
 ## Próximas pruebas
 
@@ -189,7 +195,9 @@ de la tabla de arriba.
   `VICTORY_RELAY` (on por default). Ya estaba activo; no probar más.
 - ~~`VICTORY_TEXTURE_STAGE_MS=24`~~: **adoptado** como default (suaviza los
   lagazos de streaming sin pop-in notorio).
-- `VICTORY_CARD_BUFFERS_MIN_KB=64`; después `VICTORY_CARD_ALL=1` por separado.
+- ~~`VICTORY_CARD_BUFFERS_MIN_KB=64`~~: **adoptado** (+1,3 fps en buckets
+  emparejados, p10 22,7); costo `readback` ~2 ms/frame, revisar si molesta.
+- `VICTORY_CARD_ALL=1` por separado (tras el min KB).
 - `VICTORY_LANE_CORE=1`.
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
   misma ruta para ver si el lagazo de 743 ms baja.

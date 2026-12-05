@@ -290,6 +290,10 @@ En `C:\Games\ReVIctory-Src`:
 - **`VICTORY_TEXTURE_STAGE_MS=24` adoptado** (default en `test-run.ps1` y
   `launcher.txt`): `texstage-dense` 24,5 fps p50, 0 hitches, `prep` 8,5 ms;
   la espera máxima por textura bajó 5→2 frames, sin pop-in notorio.
+- **`VICTORY_CARD_BUFFERS_MIN_KB=64` adoptado** (default en `test-run.ps1` y
+  `launcher.txt`): `cardmin-dense` (quieto 11 min, 105 frames) p50 26,0,
+  p10 22,7, 0 hitches; +1,3 fps en buckets emparejados. Costo: `readback`
+  ~2 ms/frame; revisar si molesta.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -297,7 +301,7 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. `VICTORY_CARD_BUFFERS_MIN_KB=64`, `VICTORY_LANE_CORE=1`.
+1. `VICTORY_CARD_ALL=1` (separado del min KB), `VICTORY_LANE_CORE=1`.
 2. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
 4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
    el harness ya pone); `VICTORY_VEHICLE_LOD_BIAS=1.5`.
