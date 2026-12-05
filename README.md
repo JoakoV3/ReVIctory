@@ -135,10 +135,33 @@ running.
   <img src=".github/assets/launcher-overview.svg" alt="ReVIctory Tactical Slate Launcher v0.5.0 Layout" width="880" />
 </p>
 
-Running `victory.exe` with no arguments opens the frameless **Tactical Slate** launcher
-(`v0.5.0`), designed to match the in-game `F1`/`F3` overlay and kept strictly in sync
-with `scripts\play.ps1` (enforced by unit tests). Navigate with `Q`/`E` (tabs), `Enter`
-(launch), and `Esc` (return to Play or close).
+Choose your interface language from the launcher's top bar. The bundled packs
+are **English** and **简体中文**.
+While playing, open **F1 → Overlay → Interface language** to switch the menus and
+HUD immediately. The launcher picks up that choice when the game closes.
+Both read `%LOCALAPPDATA%\revictory\ui-language.txt`. On first use, the launcher and the game
+match the Windows display language against the bundled packs and fall back to
+English. See [Interface translations](crates/victory-core/locales/README.md)
+to add another language.
+
+中文：在启动器顶栏的「语言」中选择「简体中文」。游戏中也可以按 **F1** 切换，
+下次启动会沿用你的选择。
+
+- **Auto GPU detection:** The top-right GPU pill shows your detected AMD/NVIDIA adapter
+  (click it on multi-GPU PCs to switch `VICTORY_D3D12_ADAPTER`). NVIDIA compatibility
+  settings are enabled automatically for NVIDIA GPUs—no manual toggle is needed—and a
+  work-in-progress warning banner is shown while an NVIDIA GPU is selected. On AMD GPUs,
+  NVIDIA-only DLSS options are hidden automatically.
+- **Windows 10 Agility SDK helper:** On startup and before launching/warming, the launcher
+  probes whether the active D3D12 runtime supports Shader Model 6.6 directly indexed heaps
+  and offers a one-click download and install of Agility SDK 1.621.0 into `D3D12\` next
+  to `victory.exe` (Windows 11 hosts without `D3D12\` keep using the OS in-box runtime via
+  `/DELAYLOAD:d3d12.dll`).
+- **Warm cache gate:** Before shaders are translated and recorded used pipelines are
+  warmed, the hero button shows **WARM FIRST**—clicking it automatically runs Translate
+  and/or Warm Used as needed and unlocks **PLAY** once complete.
+- **Standalone single executable:** Both AMD FidelityFX 2.4.0 and NVIDIA Streamline 2.14.1
+  DLLs are zlib-compressed inside `victory.exe` and extracted with BLAKE3 verification.
 
 - **Top command bar:** Displays `v0.5.0`, the 3 primary tabs (**Play**, **Settings**,
   **Profiles**), and a clickable **GPU selector pill** that auto-detects AMD vs NVIDIA,
