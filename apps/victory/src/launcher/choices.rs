@@ -66,8 +66,6 @@ const GPU_OPT: Set = &[
     ("VICTORY_NATIVE_FP16", "1"),
     ("VICTORY_MESH_SPLIT", "0"),
     ("VICTORY_JOIN_BORROW", "1"),
-    ("VICTORY_POOL_BLOCK_MB", "16"),
-    ("VICTORY_RIPE_BLOCKS", "4"),
     ("VICTORY_RECOMP", "2"),
 ];
 const GPU_OPT_NO_RT: Set = &[("VICTORY_RT_PRESET", "nort")];
@@ -94,6 +92,7 @@ const NVIDIA: Set = &[
     ("VICTORY_TITLE_CBV_ALIGN", "all"),
     ("VICTORY_TITLE_RING_PAGES", "96"),
     ("VICTORY_CARD_BUFFERS_MIN_KB", "64"),
+    ("VICTORY_CARD_BUFFERS_MB", "1536"),
     ("VICTORY_CARD_WINDOWS_MB", "0"),
     ("VICTORY_RIPE_BLOCKS", "0"),
     ("VICTORY_SYNC_FINE", "1"),
@@ -169,6 +168,8 @@ pub(super) struct Choices {
     pub prepare: bool,
     /// Index of [`PROMPT_STYLES`] (`VICTORY_PROMPTS`: Xbox default, PlayStation, or Keyboard).
     pub prompts: usize,
+    /// Enable the custom in-game phone YouTube app (`VICTORY_PHONE_YOUTUBE=1`, off by default).
+    pub phone_youtube: bool,
     /// Active save profile name (`""` = built-in `"Default"` profile backed by
     /// the existing `<data>/<TitleId>/saves` folder).
     pub save_profile: String,
@@ -272,6 +273,7 @@ impl Default for Choices {
             skip_intro: false,
             prepare: false,
             prompts: 0,
+            phone_youtube: false,
             save_profile: String::new(),
             extra: String::new(),
         }
@@ -329,28 +331,6 @@ impl Choices {
             c.apply_vendor_defaults(v);
         }
         c
-    }
-
-    /// Applies VRAM-tier defaults for lower-VRAM GPUs (8–12 GB) so first-time
-    /// users do not launch straight into 4K G-buffers that overflow local VRAM.
-    pub(super) fn apply_vram_defaults(&mut self, vram_mb: u64) {
-        if vram_mb == 0 {
-            return;
-        }
-        if vram_mb <= 8704 {
-            self.series_s = true;
-            self.output = "1920x1080".to_owned();
-            if self.fsr == 0 {
-                self.fsr = 1;
-            }
-            self.ray_tracing = false;
-        } else if vram_mb <= 12800 {
-            self.output = "2560x1440".to_owned();
-            if self.fsr == 0 {
-                self.fsr = 1;
-            }
-            self.ray_tracing = false;
-        }
     }
 
     /// Applies vendor-recommended settings (used both on initial auto-detect
@@ -452,6 +432,7 @@ impl Choices {
         {
             c.prompts = pos;
         }
+        c.phone_youtube = on("phone_youtube", c.phone_youtube);
         c.save_profile = own.get("save_profile").cloned().unwrap_or_default();
         if let Some(profile) = menu.get("fsr_profile") {
             c.fsr = PROFILES.iter().position(|(k, _)| k == profile).unwrap_or(0);
@@ -498,6 +479,7 @@ impl Choices {
             ("skip_intro", bit(self.skip_intro)),
             ("prepare", bit(self.prepare)),
             ("prompts", prompts),
+            ("phone_youtube", bit(self.phone_youtube)),
             ("save_profile", self.save_profile.as_str()),
             ("extra", self.extra.as_str()),
         ];
@@ -599,6 +581,9 @@ impl Choices {
         {
             set("VICTORY_PROMPTS", key);
         }
+        if self.phone_youtube {
+            set("VICTORY_PHONE_YOUTUBE", "1");
+        }
         let out_res = self.output.trim();
         if !out_res.is_empty() && !out_res.eq_ignore_ascii_case("3840x2160") {
             set("VICTORY_OUTPUT", out_res);
@@ -697,6 +682,7 @@ mod tests {
             skip_intro: true,
             prepare: true,
             prompts: 1,
+            phone_youtube: true,
             save_profile: "Testing".into(),
             extra: "VICTORY_A=1; VICTORY_B=2=3".into(),
         };
@@ -720,7 +706,7 @@ mod tests {
         assert_eq!(nv_env["VICTORY_TITLE_RING_PAGES"], "96");
         assert!(!nv_env.contains_key("VICTORY_CARD_ALL"));
         assert_eq!(nv_env["VICTORY_CARD_BUFFERS_MIN_KB"], "64");
-        assert!(!nv_env.contains_key("VICTORY_CARD_BUFFERS_MB"));
+        assert_eq!(nv_env["VICTORY_CARD_BUFFERS_MB"], "1536");
         assert_eq!(nv_env["VICTORY_CARD_WINDOWS_MB"], "0");
         assert_eq!(nv_env["VICTORY_RIPE_BLOCKS"], "0");
         assert_eq!(nv_env["VICTORY_SYNC_FINE"], "1");

@@ -19,8 +19,6 @@ pub fn set_main_image(base: usize) {
     crate::title_cheats::start(base);
     #[cfg(all(windows, target_arch = "x86_64"))]
     crate::bench::start(base);
-    #[cfg(all(windows, target_arch = "x86_64"))]
-    crate::keyhint::start(base);
 }
 
 pub fn main_image() -> Option<usize> {
@@ -334,7 +332,6 @@ fn ahead_of_other_programs() {
     } != 0;
     if !power_unthrottled {
         throttle.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
-        // SAFETY: fallback execution-speed power-throttling opt-out on the current process.
         power_unthrottled = unsafe {
             SetProcessInformation(
                 GetCurrentProcess(),

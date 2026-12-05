@@ -141,6 +141,15 @@ pub(crate) static AMBIENT_RADIUS: LiveF32 = LiveF32::new("VICTORY_AMBIENT_SHADE 
 /// (`VICTORY_AMBIENT_AIR`, default 2.5 indoors; `0` or `off`: what the title has).
 pub(crate) static AMBIENT_AIR: LiveF32 = LiveF32::new("VICTORY_AMBIENT_AIR", air_at_start);
 
+/// Indoor air and glass froxels over windows and open doors seen from inside
+/// (`crate::ambient`, `VICTORY_AMBIENT_WINDOW_AIR`; on, `0` or `off`: only
+/// interior columns are bounded, as before). With the camera indoors, the room's
+/// air in front of a window kept the window's unshadowed light: a white haze
+/// over every window seen from inside.
+pub(crate) static AMBIENT_WINDOW_AIR: LiveBool = LiveBool::new("VICTORY_AMBIENT_WINDOW_AIR", || {
+    std::env::var("VICTORY_AMBIENT_WINDOW_AIR").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
+});
+
 #[cfg(windows)]
 fn air_at_start() -> f32 {
     crate::ambient::air_at_start()
@@ -219,15 +228,6 @@ pub(crate) static REFLECT_LEAST: LiveF32 = LiveF32::new("VICTORY_REFLECT_STANDIN
 pub(crate) static REFLECT_SKYLIT: LiveBool = LiveBool::new("VICTORY_REFLECT_SKYLIT", || {
     std::env::var("VICTORY_REFLECT_SKYLIT").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
 });
-/// Indoor air and glass froxels over windows and open doors seen from inside
-/// (`crate::ambient`, `VICTORY_AMBIENT_WINDOW_AIR`; on, `0` or `off`: only
-/// interior columns are bounded, as before). With the camera indoors, the room's
-/// air in front of a window kept the window's unshadowed light: a white haze
-/// over every window seen from inside.
-pub(crate) static AMBIENT_WINDOW_AIR: LiveBool = LiveBool::new("VICTORY_AMBIENT_WINDOW_AIR", || {
-    std::env::var("VICTORY_AMBIENT_WINDOW_AIR").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
-});
-
 /// Reflections and alpha froxels evaluate the outdoors/sky-lit gate per place
 /// from the smoothed local title diffuse light (`crate::ambient`,
 /// `VICTORY_AMBIENT_LOCAL_GATE`; on, `0` or `off`: whole-view median as before).
@@ -452,12 +452,12 @@ impl HudStyle {
         }
     }
 
-    pub(crate) fn label_id(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
-            HudStyle::Frameless => "runtime.frameless",
-            HudStyle::Ticker => "runtime.compact_bar",
-            HudStyle::Card => "runtime.telemetry_card",
-            HudStyle::Pill => "runtime.compact_badge",
+            HudStyle::Frameless => "Frameless",
+            HudStyle::Ticker => "Compact Bar",
+            HudStyle::Card => "Telemetry Card",
+            HudStyle::Pill => "Compact Badge",
         }
     }
 
@@ -504,12 +504,12 @@ impl HudCorner {
         }
     }
 
-    pub(crate) fn label_id(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
-            HudCorner::TopLeft => "runtime.top_left",
-            HudCorner::TopRight => "runtime.top_right",
-            HudCorner::BottomLeft => "runtime.bottom_left",
-            HudCorner::BottomRight => "runtime.bottom_right",
+            HudCorner::TopLeft => "Top-Left",
+            HudCorner::TopRight => "Top-Right",
+            HudCorner::BottomLeft => "Bottom-Left",
+            HudCorner::BottomRight => "Bottom-Right",
         }
     }
 
@@ -581,20 +581,6 @@ pub(crate) fn set_hud_corner(corner: HudCorner) {
     }
 }
 
-/// The startup card (`VICTORY_STARTUP_CARD` if set; else what the menu
-/// saved last; off by default: the user found it in the way). Saved when
-/// changed in the menu.
-pub(crate) static STARTUP_CARD: LiveBool = LiveBool::new("VICTORY_STARTUP_CARD", || {
-    match std::env::var_os("VICTORY_STARTUP_CARD") {
-        Some(v) => v != "0",
-        None => crate::overlay::saved("startup_card").is_some_and(|v| v == "1"),
-    }
-});
-
-fn startup_card_changed() {
-    crate::overlay::save("startup_card", if STARTUP_CARD.get() { "1" } else { "0" });
-}
-
 /// FSR frame generation (`crate::framegen`): `VICTORY_FSR_FRAMEGEN` if set;
 /// else what the menu saved last; off by default. It switches live once the
 /// swap chain is FFX's (made at the start when asked for and the DLL is
@@ -615,6 +601,177 @@ pub(crate) static CHEATS: LiveBool = LiveBool::new("VICTORY_CHEATS", || match st
 
 fn cheats_changed() {
     crate::overlay::save("cheats", if CHEATS.get() { "1" } else { "0" });
+}
+
+/// Allow in-game movement/input while the F1 overlay menu is open
+/// (`VICTORY_MENU_PASSTHROUGH` if set; else saved `menu_passthrough`; off by default).
+pub(crate) static MENU_PASSTHROUGH: LiveBool =
+    LiveBool::new("VICTORY_MENU_PASSTHROUGH", || match std::env::var_os("VICTORY_MENU_PASSTHROUGH") {
+        Some(v) => v != "0" && v != "off",
+        None => crate::overlay::saved("menu_passthrough").is_some_and(|v| v == "1"),
+    });
+
+pub(crate) fn menu_passthrough_changed() {
+    crate::overlay::save("menu_passthrough", if MENU_PASSTHROUGH.get() { "1" } else { "0" });
+}
+
+/// F1 Menu layout mode (saved in `overlay.txt` as `menu_layout`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub(crate) enum MenuLayout {
+    /// Full-height docked side drawer on the left edge (default).
+    Left = 0,
+    /// Full-height docked side drawer on the right edge.
+    Right = 1,
+    /// Freely movable and resizable floating window.
+    Floating = 2,
+}
+
+impl MenuLayout {
+    pub(crate) const ALL: [MenuLayout; 3] = [MenuLayout::Left, MenuLayout::Right, MenuLayout::Floating];
+
+    pub(crate) fn key(self) -> &'static str {
+        match self {
+            MenuLayout::Left => "left",
+            MenuLayout::Right => "right",
+            MenuLayout::Floating => "floating",
+        }
+    }
+
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            MenuLayout::Left => "Left Side Drawer",
+            MenuLayout::Right => "Right Side Drawer",
+            MenuLayout::Floating => "Floating Window",
+        }
+    }
+
+    pub(crate) fn short_label(self) -> &'static str {
+        match self {
+            MenuLayout::Left => "Dock: Left",
+            MenuLayout::Right => "Dock: Right",
+            MenuLayout::Floating => "Floating",
+        }
+    }
+
+    pub(crate) fn next(self) -> Self {
+        match self {
+            MenuLayout::Left => MenuLayout::Right,
+            MenuLayout::Right => MenuLayout::Floating,
+            MenuLayout::Floating => MenuLayout::Left,
+        }
+    }
+
+    fn from_key(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "left" | "drawer-left" => Some(MenuLayout::Left),
+            "right" | "drawer-right" => Some(MenuLayout::Right),
+            "floating" | "float" | "window" => Some(MenuLayout::Floating),
+            _ => None,
+        }
+    }
+
+    fn from_u8(v: u8) -> Self {
+        match v {
+            1 => MenuLayout::Right,
+            2 => MenuLayout::Floating,
+            _ => MenuLayout::Left,
+        }
+    }
+}
+
+static MENU_LAYOUT_STATE: AtomicU8 = AtomicU8::new(HUD_UNINIT);
+
+pub(crate) fn menu_layout() -> MenuLayout {
+    let cur = MENU_LAYOUT_STATE.load(Relaxed);
+    if cur != HUD_UNINIT {
+        return MenuLayout::from_u8(cur);
+    }
+    let init = std::env::var("VICTORY_MENU_LAYOUT")
+        .ok()
+        .and_then(|v| MenuLayout::from_key(&v))
+        .or_else(|| crate::overlay::saved("menu_layout").and_then(|v| MenuLayout::from_key(&v)))
+        .unwrap_or(MenuLayout::Left);
+    let _ = MENU_LAYOUT_STATE.compare_exchange(HUD_UNINIT, init as u8, Relaxed, Relaxed);
+    MenuLayout::from_u8(MENU_LAYOUT_STATE.load(Relaxed))
+}
+
+pub(crate) fn set_menu_layout(layout: MenuLayout) {
+    if menu_layout() != layout {
+        MENU_LAYOUT_STATE.store(layout as u8, Relaxed);
+        crate::overlay::save("menu_layout", layout.key());
+        tracing::info!("menu: menu_layout = {}", layout.key());
+    }
+}
+
+/// F1 Menu background opacity (`VICTORY_MENU_OPACITY` or saved `menu_opacity`, default 0.96).
+pub(crate) static MENU_OPACITY: LiveF32 = LiveF32::new("VICTORY_MENU_OPACITY", || {
+    env_f32("VICTORY_MENU_OPACITY")
+        .or_else(|| crate::overlay::saved("menu_opacity")?.parse::<f32>().ok().filter(|v| v.is_finite()))
+        .filter(|v| (0.50..=1.0).contains(v))
+        .unwrap_or(0.96)
+});
+
+pub(crate) fn menu_opacity_changed() {
+    crate::overlay::save("menu_opacity", &format!("{:.2}", MENU_OPACITY.get()));
+}
+
+/// F1 Menu logical width in points (`VICTORY_MENU_WIDTH` or saved `menu_width`, default 600).
+pub(crate) static MENU_WIDTH: LiveF32 = LiveF32::new("VICTORY_MENU_WIDTH", || {
+    env_f32("VICTORY_MENU_WIDTH")
+        .or_else(|| crate::overlay::saved("menu_width")?.parse::<f32>().ok().filter(|v| v.is_finite()))
+        .filter(|v| (440.0..=920.0).contains(v))
+        .unwrap_or(600.0)
+});
+
+pub(crate) fn menu_width_changed() {
+    crate::overlay::save("menu_width", &format!("{:.0}", MENU_WIDTH.get()));
+}
+
+/// F1 Floating Window logical height in points (`VICTORY_MENU_HEIGHT` or saved `menu_height`, default 640).
+pub(crate) static MENU_HEIGHT: LiveF32 = LiveF32::new("VICTORY_MENU_HEIGHT", || {
+    env_f32("VICTORY_MENU_HEIGHT")
+        .or_else(|| crate::overlay::saved("menu_height")?.parse::<f32>().ok().filter(|v| v.is_finite()))
+        .filter(|v| (380.0..=1000.0).contains(v))
+        .unwrap_or(640.0)
+});
+
+pub(crate) fn menu_height_changed() {
+    crate::overlay::save("menu_height", &format!("{:.0}", MENU_HEIGHT.get()));
+}
+
+/// Floating F1 window normalized position (`0.0..=1.0` across available screen travel; default centered `0.5, 0.5`).
+pub(crate) static MENU_POS_X: LiveF32 = LiveF32::new("VICTORY_MENU_POS_X", || {
+    crate::overlay::saved("menu_pos_x")
+        .and_then(|v| v.parse::<f32>().ok())
+        .filter(|v| v.is_finite() && (0.0..=1.0).contains(v))
+        .unwrap_or(0.5)
+});
+
+pub(crate) static MENU_POS_Y: LiveF32 = LiveF32::new("VICTORY_MENU_POS_Y", || {
+    crate::overlay::saved("menu_pos_y")
+        .and_then(|v| v.parse::<f32>().ok())
+        .filter(|v| v.is_finite() && (0.0..=1.0).contains(v))
+        .unwrap_or(0.5)
+});
+
+pub(crate) fn save_menu_pos(nx: f32, ny: f32) {
+    let nx = nx.clamp(0.0, 1.0);
+    let ny = ny.clamp(0.0, 1.0);
+    MENU_POS_X.store(nx);
+    MENU_POS_Y.store(ny);
+    crate::overlay::save("menu_pos_x", &format!("{nx:.4}"));
+    crate::overlay::save("menu_pos_y", &format!("{ny:.4}"));
+}
+
+pub(crate) fn reset_menu_window() {
+    MENU_WIDTH.set(600.0);
+    menu_width_changed();
+    MENU_HEIGHT.set(640.0);
+    menu_height_changed();
+    MENU_OPACITY.set(0.96);
+    menu_opacity_changed();
+    save_menu_pos(0.5, 0.5);
 }
 
 fn postfx_env_or_saved(env_name: &str, saved_key: &str) -> bool {
@@ -657,9 +814,9 @@ pub(crate) enum Kind {
 pub(crate) struct Entry {
     pub(crate) group: &'static str,
     /// What the menu calls it.
-    pub(crate) label_id: &'static str,
+    pub(crate) label: &'static str,
     /// One or two sentences, shown when the pointer rests on it.
-    pub(crate) description_id: &'static str,
+    pub(crate) description: &'static str,
     pub(crate) kind: Kind,
     /// Run after a change (makes it take effect where a read alone does not).
     pub(crate) apply: Option<fn()>,
@@ -703,298 +860,312 @@ const fn number(value: &'static LiveF32, min: f32, max: f32, decimals: usize, un
 
 /// The switches the menu can change, in the order shown.
 pub(crate) fn entries() -> &'static [Entry] {
-    static ENTRIES: [Entry; 42] = [
+    static ENTRIES: [Entry; 44] = [
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_level.label",
-            description_id: "settings.ambient_level.help",
+            label: "Indirect light",
+            description: "The stand-in for the traced indirect light: the estimate's share, or the constant. 0 leaves the title's own output. F6 / F7 step it.",
             kind: number(&AMBIENT_LEVEL, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_camera.label",
-            description_id: "settings.ambient_camera.help",
+            label: "Real camera",
+            description: "Read each view's near plane and vertical field of view from the game's view constants. Off: fixed 0.1 m and 0.45 as before.",
             kind: Kind::Bool(&AMBIENT_CAMERA),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_shaded.label",
-            description_id: "settings.ambient_shaded.help",
+            label: "Crease shading",
+            description: "Darken the stand-in's light in corners and creases, from the scene's depth (F8).",
             kind: Kind::Bool(&AMBIENT_SHADED),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_strength.label",
-            description_id: "settings.ambient_strength.help",
+            label: "Crease strength",
+            description: "How dark creases get.",
             kind: number(&AMBIENT_STRENGTH, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_radius.label",
-            description_id: "settings.ambient_radius.help",
+            label: "Crease radius",
+            description: "How far around a point creases are looked for.",
             kind: number(&AMBIENT_RADIUS, 0.05, 3.0, 2, "m"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_air.label",
-            description_id: "settings.ambient_air.help",
+            label: "Air glow limit",
+            description: "The most the air scatters, as a multiple of the light around (the brown veil at sunset). 0 keeps the title's.",
             kind: number(&AMBIENT_AIR, 0.0, 8.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_alpha.label",
-            description_id: "settings.ambient_alpha.help",
+            label: "Glass & smoke limit",
+            description: "Bounds the alpha light froxels indoors (glass, smoke, particles, haze) to this multiple of the light around, leaving outdoors, windows and zeros alone. 0 keeps the title's.",
             kind: number(&AMBIENT_ALPHA, 0.0, 8.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_settle_ms.label",
-            description_id: "settings.ambient_settle_ms.help",
+            label: "Light settle time",
+            description: "How fast the light around follows when you walk in or out. 0: a fixed share a frame, as before.",
             kind: number(&AMBIENT_SETTLE_MS, 0.0, 5000.0, 0, "ms"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_jump.label",
-            description_id: "settings.ambient_jump.help",
+            label: "Snap above",
+            description: "A change of the light around by more than this factor is taken at once, as a new room is. 0: never.",
             kind: number(&AMBIENT_JUMP, 0.0, 20.0, 1, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_level.label",
-            description_id: "settings.reflect_level.help",
+            label: "Reflection stand-in",
+            description: "Without traced rays reflections show the sky, indoors too. Above 0, what a surface reflects is held near the light the estimate has for the reflected direction (where that way is sky, the title's stays). 0 leaves the title's reflections. Needs the indirect light's estimate.",
             kind: number(&REFLECT_LEVEL, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_glass.label",
-            description_id: "settings.reflect_glass.help",
+            label: "Glass reflections",
+            description: "Bounds reflections in glass indoors (windows, windscreens, bottles) using the same estimate and sky-lit test as opaque reflections. 0 keeps the title's.",
             kind: number(&REFLECT_GLASS, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "common.reflect_water.label",
-            description_id: "settings.reflect_water.help",
+            label: "Water reflections",
+            description: "Bounds sky reflections in covered water (under bridges, piers, indoor pools) using the same estimate and sky-lit test as opaque reflections. 0 keeps the title's.",
             kind: number(&REFLECT_WATER, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_raymiss.label",
-            description_id: "settings.reflect_raymiss.help",
+            label: "Pre-denoise ray misses",
+            description: "Bounds missed reflection rays right after CS_RayMiss (1280x720) before spatial and temporal denoising using each ray's own packed direction. Better normals on curved glass and water. 0 disables.",
             kind: number(&REFLECT_RAYMISS, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_lights.label",
-            description_id: "settings.ambient_lights.help",
+            label: "Off-screen local lights",
+            description: "Adds nearby behind-camera lamps and signs from the title's uploaded light list into the ambient estimate so rooms stay warm when lamps leave the screen. 0 disables.",
             kind: number(&AMBIENT_LIGHTS, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_secondary.label",
-            description_id: "settings.ambient_secondary.help",
+            label: "Secondary views",
+            description: "Fills black probe misses and bounds indoor sky spikes in views where screen probes do not run (pause menu, wardrobe, mirrors). 0 leaves the title's.",
             kind: number(&AMBIENT_SECONDARY, 0.0, 3.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.laser_depth.label",
-            description_id: "settings.laser_depth.help",
+            label: "Laser depth collisions",
+            description: "Marches weapon laser sights against cached scene depth so beams stop at walls and obstacles instead of passing through geometry.",
             kind: Kind::Bool(&LASER_DEPTH),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.particle_depth.label",
-            description_id: "settings.particle_depth.help",
+            label: "Particle depth collisions",
+            description: "Bounces ray-traced GPU particles (sparks, debris) off cached scene depth instead of passing through floors and walls.",
             kind: Kind::Bool(&PARTICLE_DEPTH),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_most.label",
-            description_id: "settings.reflect_most.help",
+            label: "Reflection limit",
+            description: "The most a surface reflects, as a multiple of the light from the reflected direction. Lower: duller floors indoors.",
             kind: number(&REFLECT_MOST, 0.0, 10.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_least.label",
-            description_id: "settings.reflect_least.help",
+            label: "Reflection floor",
+            description: "What is darker than this share of the light from the reflected direction is raised to it (reflections left black). 0: none.",
             kind: number(&REFLECT_LEAST, 0.0, 2.0, 2, "×"),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.reflect_skylit.label",
-            description_id: "settings.reflect_skylit.help",
+            label: "Reflections: sky-lit test",
+            description: "A view keeps the title's sky in its reflections (as out of doors) only where the game's own diffuse light is the sky's. Off: a room whose lamps light the screen, or with a window, may count as out of doors, and smooth surfaces there (eyes, glossy floors) reflect the sky.",
             kind: Kind::Bool(&REFLECT_SKYLIT),
             apply: None,
         },
         Entry {
             group: "Lighting",
-            label_id: "settings.ambient_window_air.label",
-            description_id: "settings.ambient_window_air.help",
-            kind: Kind::Bool(&AMBIENT_WINDOW_AIR),
-            apply: None,
-        },
-        Entry {
-            group: "Lighting",
-            label_id: "settings.ambient_local_gate.label",
-            description_id: "settings.ambient_local_gate.help",
+            label: "Local outdoors gate",
+            description: "Evaluate the outdoors and sky-lit gate per place from local diffuse light instead of a single whole-view median, so tunnel mouths, open garages and under-bridge water stay bounded while daylight outside stays untouched.",
             kind: Kind::Bool(&AMBIENT_LOCAL_GATE),
             apply: None,
         },
         Entry {
             group: "Frame pacing",
-            label_id: "settings.frame_interval_set.label",
-            description_id: "settings.frame_interval_set.help",
+            label: "Frame rate cap",
+            description: "Our frame clock and the game's own limiter go at the interval below, at once, and it is kept for later runs. Without VICTORY_FRAME_INTERVAL_MS at launch the game's own limiter stays at its rate, so only slowing down works.",
             kind: Kind::Bool(&FRAME_INTERVAL_SET),
             apply: Some(frame_interval_changed),
         },
         Entry {
             group: "Frame pacing",
-            label_id: "settings.frame_interval_ms.label",
-            description_id: "settings.frame_interval_ms.help",
+            label: "Frame interval",
+            description: "Our frame clock's interval: 16.667 ms is 60 fps, 33.333 is 30, 0 does not wait.",
             kind: number(&FRAME_INTERVAL_MS, 0.0, 100.0, 2, "ms"),
             apply: Some(frame_interval_changed),
         },
         Entry {
             group: "Pipelines",
-            label_id: "settings.pipeline_wait_ms.label",
-            description_id: "settings.pipeline_wait_ms.help",
+            label: "Pipeline wait",
+            description: "How long a title frame may wait for host pipelines being made (all threads together); past it the draw is skipped this frame.",
             kind: number(&PIPELINE_WAIT_MS, 0.0, 10000.0, 0, "ms"),
             apply: None,
         },
         Entry {
             group: "Pipelines",
-            label_id: "settings.occlusion_far.label",
-            description_id: "settings.occlusion_far.help",
+            label: "Occlusion image fallback",
+            description: "Fix for objects that vanish for a blink (trees, buildings, cars): when the game's small CPU occlusion image is not uploaded yet for a frame, the culling reads 'far away' instead of 'right at the camera', so nothing is hidden by it that frame.",
             kind: Kind::Bool(&OCCLUSION_FAR),
             apply: None,
         },
         Entry {
             group: "Pipelines",
-            label_id: "settings.snapshot_uav_tables.label",
-            description_id: "settings.snapshot_uav_tables.help",
+            label: "Trees: copy culling tables",
+            description: "Copies UAV tables used by culling passes at record time so the game rewriting its slots for the next frame cannot send culling results into the wrong buffer or null (trees, terrain pieces and shadows vanishing for a frame).",
             kind: Kind::Bool(&SNAPSHOT_UAV_TABLES),
             apply: None,
         },
         Entry {
             group: "Pipelines",
-            label_id: "settings.thin_split_check.label",
-            description_id: "settings.thin_split_check.help",
+            label: "Thin: check split points (no split)",
+            description: "Diagnostics for splitting a big list across threads: spare threads follow what the game sets in each list and compare it with the translating thread's state at each piece. Nothing is split; it only logs matches and mismatches (STATS log).",
             kind: Kind::Bool(&THIN_SPLIT_CHECK),
             apply: None,
         },
         Entry {
             group: "Pipelines",
-            label_id: "settings.thin_split.label",
-            description_id: "settings.thin_split.help",
+            label: "Thin: split the big list across threads",
+            description: "Experimental: when a direct list has 8 or more pieces waiting behind its translating thread, another thread takes the later half, starting from the state the game set (followed from its words), into a host list of its own that runs right after the first; a later part can split again, up to 4 parts (VICTORY_THIN_SPLIT_PARTS). Lowers the 'thin' wait on lists of thousands of draws. Watch for flicker or wrong textures.",
             kind: Kind::Bool(&THIN_SPLIT),
             apply: None,
         },
         Entry {
             group: "Textures",
-            label_id: "settings.texture_no_wait.label",
-            description_id: "settings.texture_no_wait.help",
+            label: "Don't wait for remaps",
+            description: "A texture refresh that finds the runtime remapping memory reads through the kernel instead of waiting; such a texture may show a frame later.",
             kind: Kind::Bool(&TEXTURE_NO_WAIT),
             apply: None,
         },
         Entry {
             group: "Textures",
-            label_id: "settings.texture_hot.label",
-            description_id: "settings.texture_hot.help",
+            label: "Hot textures",
+            description: "Textures written through other views (videos, loading screens) are checked every frame for a while, not every eighth.",
             kind: Kind::Bool(&TEXTURE_HOT),
             apply: None,
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.overlay_scale.label",
-            description_id: "settings.overlay_scale.help",
+            label: "Overlay scale",
+            description: "Scales both the F3 HUD and the F1 drawer (also follows display height). Remembered for future runs.",
             kind: number(&OVERLAY_SCALE, 0.5, 2.5, 2, "×"),
             apply: Some(overlay_scale_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.hud_opacity.label",
-            description_id: "settings.hud_opacity.help",
+            label: "HUD opacity",
+            description: "Controls background opacity on boxed F3 HUD styles (Ticker, Card, Pill) and text scrim contrast on Frameless.",
             kind: number(&HUD_OPACITY, 0.35, 1.0, 2, ""),
             apply: Some(hud_opacity_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.hud_show_graph.label",
-            description_id: "settings.hud_show_graph.help",
+            label: "Frame-time graph",
+            description: "Shows the live frame-time sparkline on the F3 HUD.",
             kind: Kind::Bool(&HUD_SHOW_GRAPH),
             apply: Some(hud_graph_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.hud_show_cpu_ram.label",
-            description_id: "settings.hud_show_cpu_ram.help",
+            label: "CPU & RAM",
+            description: "Shows overall CPU load and system memory usage on the F3 HUD.",
             kind: Kind::Bool(&HUD_SHOW_CPU_RAM),
             apply: Some(hud_cpu_ram_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.hud_show_dev.label",
-            description_id: "settings.hud_show_dev.help",
+            label: "Developer HUD metrics",
+            description: "Shows translator timings (Submit ms and Late command lists) on the F3 HUD. Off by default to keep gameplay uncluttered.",
             kind: Kind::Bool(&HUD_SHOW_DEV),
             apply: Some(hud_dev_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.startup_card.label",
-            description_id: "settings.startup_card.help",
-            kind: Kind::Bool(&STARTUP_CARD),
-            apply: Some(startup_card_changed),
+            label: "Menu opacity",
+            description: "Controls background opacity of the F1 menu drawer or floating window. Lower values let you see more of the live game behind the menu. Remembered for future runs.",
+            kind: number(&MENU_OPACITY, 0.50, 1.0, 2, ""),
+            apply: Some(menu_opacity_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.cheats.label",
-            description_id: "settings.cheats.help",
+            label: "Menu width",
+            description: "Adjusts the width of the F1 menu (also resizable by dragging its edge). Remembered for future runs.",
+            kind: number(&MENU_WIDTH, 440.0, 920.0, 0, "px"),
+            apply: Some(menu_width_changed),
+        },
+        Entry {
+            group: "Overlay",
+            label: "Floating height",
+            description: "Adjusts the height of the F1 menu when using Floating Window mode (also resizable by dragging its bottom edge or corner). Remembered for future runs.",
+            kind: number(&MENU_HEIGHT, 380.0, 1000.0, 0, "px"),
+            apply: Some(menu_height_changed),
+        },
+        Entry {
+            group: "Overlay",
+            label: "Cheats tab",
+            description: "Shows the Cheats tab in the F1 drawer (story mode cheats, live FOV & Free-Cam). Off by default.",
             kind: Kind::Bool(&CHEATS),
             apply: Some(cheats_changed),
         },
         Entry {
             group: "Overlay",
-            label_id: "settings.dev_mode.label",
-            description_id: "settings.dev_mode.help",
+            label: "Move in-game with menu open",
+            description: "Lets controller and keyboard movement keep controlling the game while the F1 drawer is open (automatically pauses while typing in a search box). Remembered for future runs.",
+            kind: Kind::Bool(&MENU_PASSTHROUGH),
+            apply: Some(menu_passthrough_changed),
+        },
+        Entry {
+            group: "Overlay",
+            label: "Developer Mode tab",
+            description: "Shows the Dev and Tunables tabs with full telemetry, Live Tunable Manager, translator & pipeline stats, diagnostic dumps, streaming switches, 21 lighting stand-in tunables, and VICTORY_* launch variables.",
             kind: Kind::Bool(&DEV_MODE),
             apply: Some(dev_mode_changed),
         },
         Entry {
             group: "Frame generation",
-            label_id: "common.framegen.label",
-            description_id: "settings.framegen.help",
+            label: "Frame generation",
+            description: "AMD FSR or NVIDIA DLSS frame generation: generated frames between each two of the game's, from the PC upscaler's depth and motion vectors. Live once the run started with it (FFX or Streamline swap chain); otherwise from the next start. The game's HUD is kept out of interpolation (VICTORY_FRAMEGEN_HUDLESS). Remembered for the next runs.",
             kind: Kind::Bool(&FRAMEGEN),
             apply: Some(framegen_changed),
         },
         Entry {
             group: "Post-processing",
-            label_id: "settings.vignette.label",
-            description_id: "settings.vignette.help",
+            label: "Vignette",
+            description: "Darkens screen corners and edges via the game's PostFX vignette layers (TimeCycle and effect vignettes). Switches live on the next frame and is remembered for future runs.",
             kind: Kind::Bool(&VIGNETTE),
             apply: Some(vignette_changed),
         },
         Entry {
             group: "Post-processing",
-            label_id: "settings.dof.label",
-            description_id: "settings.dof.help",
+            label: "Depth of field",
+            description: "Blurs out-of-focus foreground and background areas in gameplay and cutscenes via the game's DoF pass. Turning off skips the DoF passes cleanly on the next frame and is remembered for future runs.",
             kind: Kind::Bool(&DOF),
             apply: Some(dof_changed),
         },
@@ -1039,7 +1210,7 @@ mod tests {
     fn entries_have_names() {
         for e in entries() {
             assert!(e.name().starts_with("VICTORY_"), "{}", e.name());
-            assert!(!e.description_id.is_empty());
+            assert!(!e.description.is_empty());
         }
     }
 }

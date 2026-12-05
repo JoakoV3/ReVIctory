@@ -761,7 +761,7 @@ fn mesh_kept(pipeline: usize) -> bool {
     let Some(at) = p.name.find("mesh ") else {
         return true;
     };
-    let hash = &p.name.as_bytes()[at + 5..];
+    let hash = p.name[at + 5..].as_bytes();
     if hash.len() < 16 {
         return true;
     }
@@ -1606,22 +1606,7 @@ fn heap_buffer_pass(heap: &crate::descriptor::Heap, host: &crate::descriptor::ho
         if host.copied_tabled(index, frame) {
             return None;
         }
-        let handle = heap.handle(index)?;
-        // If the buffer's title memory was unmapped by the title's streamer
-        // (and is not GPU-only reserved memory), unmake the descriptor slot
-        // and drop it from `BufferSweep.ranges` so dead multi-GB loose windows
-        // are not kept pinned and refreshed forever.
-        if let Some(peek) = crate::descriptor::view(handle)
-            && let Some((address, len)) = crate::descriptor::host::buffer_range(&peek)
-            && len > 0
-            && !crate::watch::gpu_only(address as usize, (address + len) as usize)
-            && crate::texture::mapped_bytes(address as *const u8, len.min(256 << 10) as usize) == 0
-            && (len <= (256 << 10) || crate::texture::mapped_bytes(address as *const u8, len as usize) == 0)
-        {
-            host.buffer_slot_gone(index);
-            return None;
-        }
-        let view = host.mirror_for_pass(index, handle)?;
+        let view = host.mirror_for_pass(index, heap.handle(index)?)?;
         // The copy the slot shows (`buffer_copy`), not the one the
         // view's range alone would find.
         let (shadow, address, len) = crate::descriptor::host::buffer_copy(&view)?;
@@ -1910,6 +1895,15 @@ impl State {
         let Some(host) = crate::host::host() else {
             return;
         };
+        let prev_targets = if crate::phone_screen::is_youtube_open() && !self.targets.is_empty() {
+            let mut prev = Few::<usize, 8>::default();
+            for &t in &self.targets {
+                prev.push(t);
+            }
+            Some(prev)
+        } else {
+            None
+        };
         self.target_handles.clear();
         self.target_handles.extend_from_slice(handles);
         self.depth_handle = depth;
@@ -1980,6 +1974,24 @@ impl State {
                 dsv.as_ref().map(std::ptr::from_ref),
             )
         };
+        if let Some(prev) = prev_targets {
+            for &rt in prev.iter() {
+                if !self.targets.contains(&rt) {
+                    crate::phone_screen::maybe_blit_after_rt(list, rt as This, "rt_switch");
+                }
+            }
+        }
+    }
+
+    /// Blits the YouTube phone screen onto any currently bound matching render
+    /// target right before a command list closes.
+    pub(crate) fn blit_phone_targets(&self, list: &HostList) {
+        if !crate::phone_screen::is_youtube_open() {
+            return;
+        }
+        for &rt in &self.targets {
+            crate::phone_screen::maybe_blit_after_rt(list, rt as This, "list_close");
+        }
     }
 
     /// Viewports, scissors, the blend factor and the stencil reference: set
@@ -2656,6 +2668,7 @@ impl State {
             self.host_pipeline = p.pso.as_raw() as usize;
             // The title may release the pipeline before it submits the list.
             list.bind_pipeline(&p.name, &p.pso, &p.root);
+            list.time_pipeline(&p.name);
         }
         for stage in &p.stages {
             let t = stage.translated();
@@ -2695,7 +2708,8 @@ impl State {
             let writes = (t.stores || !write_skip())
                 && !crate::pipeline::builder_quarantined(self.pipeline as This);
             // Title memory by address: what the shader finds it by.
-            let memory = if t.host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY) {
+            let needs_vas = t.host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY_VAS);
+            let memory = if t.host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY) || needs_vas {
                 // Only through a store by address: what it stores through
                 // views is declared with them.
                 let use_ = if crate::pipeline::is_builder(self.pipeline as This) || writes && t.stores_by_address {
@@ -2707,6 +2721,10 @@ impl State {
                     once!("a shader that reads title memory by address without a view heap to hold its views: the draw is dropped");
                     return false;
                 };
+                if needs_vas && ready.vas.is_none() {
+                    once!("a shader requires the AMD hardware BVH page VA table, which is unavailable: the draw is dropped");
+                    return false;
+                }
                 Some(ready)
             } else {
                 None
@@ -2764,6 +2782,13 @@ impl State {
                         }
                         continue;
                     }
+                    if srv && slot == victory_shader::emit::SLOT_MEMORY_VAS {
+                        // Ours: the page GPU VA table for AMD hardware BVH.
+                        if let Some(vas) = memory.as_ref().and_then(|m| m.vas) {
+                            self.set_root_view(list, compute, param, RootKind::Srv, vas);
+                        }
+                        continue;
+                    }
                     if srv && slot == victory_shader::emit::SLOT_STRIDES {
                         // Ours, not the title's: the shader picks buffers
                         // from the view heap by an index it computes.
@@ -2818,6 +2843,15 @@ impl State {
                     // Ours: where shaders note the pages they found empty.
                     // (The buffer lives as long as the process and the list
                     // holds it.)
+                    if let Some(m) = &memory {
+                        self.set_root_view(list, compute, param, RootKind::Uav, m.faults);
+                    }
+                    continue;
+                }
+                if slot == victory_shader::emit::SLOT_AMD_EXT {
+                    // AMD shader-extension magic UAV (`u0, space2147420894`):
+                    // intercepted at PSO compile time and never dereferenced by
+                    // the GPU, but D3D12 requires a valid bound root descriptor.
                     if let Some(m) = &memory {
                         self.set_root_view(list, compute, param, RootKind::Uav, m.faults);
                     }
@@ -4359,7 +4393,10 @@ impl State {
         }
         let stage = p.stages.first()?;
         let builder = crate::pipeline::is_builder(self.pipeline as This);
-        if !builder && !stage.translated().host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY) {
+        if !builder
+            && !stage.translated().host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY)
+            && !stage.translated().host.root_srvs.contains(&victory_shader::emit::SLOT_MEMORY_VAS)
+        {
             return None;
         }
         let kind = if builder { Kind::Builder } else { Kind::Traces };
@@ -5056,7 +5093,7 @@ impl State {
             return;
         }
         let words: Vec<u32> =
-            bytes.as_chunks::<4>().0.iter().map(|&w| u32::from_le_bytes(w)).collect();
+            bytes.chunks_exact(4).map(|w| u32::from_le_bytes([w[0], w[1], w[2], w[3]])).collect();
         let _ = write!(text, "\n    ~raw {label} at {address:#x} bytes {len}:");
         for w in &words {
             let _ = write!(text, " {w:08x}");
@@ -6935,8 +6972,6 @@ fn host_signature(kind: u32, stride: u32) -> Option<&'static ID3D12CommandSignat
     // SAFETY: D3D12 command signatures are immutable, free-threaded COM objects
     // that live for the duration of the process once created.
     unsafe impl Send for SyncSig {}
-    // SAFETY: D3D12 command signatures are immutable, free-threaded COM objects
-    // that live for the duration of the process once created.
     unsafe impl Sync for SyncSig {}
 
     thread_local! {
@@ -7674,6 +7709,7 @@ fn readable(list: &HostList, kind: ResourceType, view: &View) -> bool {
             } else {
                 SHADER_RESOURCE
             };
+            crate::phone_screen::maybe_blit(list, tracked);
             crate::list::ensure_state(list, tracked, state);
             #[cfg(feature = "diagnostics")]
             if tracing::enabled!(tracing::Level::DEBUG)

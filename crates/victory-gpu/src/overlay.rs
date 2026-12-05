@@ -19,9 +19,7 @@
 //! Hidden, a frame costs a look at two flags.
 
 pub mod feed;
-mod fonts;
 pub mod input;
-pub(crate) mod keyhint;
 pub(crate) mod paint;
 pub mod picker;
 #[cfg(all(test, feature = "diagnostics"))]
@@ -31,7 +29,7 @@ pub(crate) mod ui;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
-/// Show the same setting name in the receipt and in the menu that issued it.
+/// The menu's name for a title setting, or its key when the menu has none.
 pub fn setting_feedback_name(key: &str) -> &str {
     match ui::knob_label(key) {
         "" => key,
@@ -49,13 +47,6 @@ pub(crate) fn enabled() -> bool {
 /// whether the in-game Account Picker modal can be shown).
 pub fn is_enabled() -> bool {
     enabled()
-}
-
-/// Whether a card says what the start is doing, from the first present
-/// until the title draws its world (`VICTORY_STARTUP_CARD`, `0` or `1`; else
-/// what the menu's "Startup card" saved last ([`saved`]); off by default).
-pub(crate) fn startup_card() -> bool {
-    enabled() && crate::live::STARTUP_CARD.get()
 }
 
 /// The overlay's settings kept from run to run: `key=value` lines in
@@ -96,6 +87,10 @@ pub(crate) fn save(key: &str, value: &str) {
 
 /// The HUD is shown.
 static HUD: AtomicBool = AtomicBool::new(false);
+/// The bottom-right vehicle speedometer is enabled (default off; only drawn in vehicles).
+static SPEEDO: AtomicBool = AtomicBool::new(false);
+/// Speedometer display unit: `false` = MPH (default), `true` = KM/H.
+static SPEEDO_METRIC: AtomicBool = AtomicBool::new(false);
 /// The menu is open (and has the input).
 static MENU: AtomicBool = AtomicBool::new(false);
 
@@ -131,11 +126,23 @@ pub(crate) fn menu_open() -> bool {
     enabled() && MENU.load(Relaxed)
 }
 
-/// Whether the menu or in-game Account Picker has the keyboard and the mouse:
-/// the title must not get them (its window's input messages and the emulated
-/// GameInput's readings).
-pub fn captured() -> bool {
+/// Whether the F1 menu or Account Picker is open and wants pointer/text interaction.
+pub(crate) fn overlay_active() -> bool {
     MENU.load(Relaxed) || picker::is_open()
+}
+
+/// Whether the menu or in-game Account Picker blocks keyboard/controller input
+/// from reaching the title (its window's input messages and the emulated
+/// GameInput's readings). When `VICTORY_MENU_PASSTHROUGH` is enabled, input
+/// passes through to the game unless a menu text box has keyboard focus.
+pub fn captured() -> bool {
+    if picker::is_open() {
+        return true;
+    }
+    if !MENU.load(Relaxed) {
+        return false;
+    }
+    !crate::live::MENU_PASSTHROUGH.get() || ui::wants_keyboard()
 }
 
 /// Sets the F3 HUD visibility and persists it to `overlay.txt` across restarts.
@@ -154,61 +161,73 @@ pub(crate) fn toggle_hud() {
     tracing::info!(shown, "overlay: the HUD (F3)");
 }
 
-/// The KeyHint panel is shown.
-static KEYHINT: AtomicBool = AtomicBool::new(false);
-
-/// Resolves whether the KeyHint panel starts shown: `VICTORY_KEYHINT` wins;
-/// otherwise the `keyhint_shown` setting in `overlay.txt`, shown when
-/// neither says otherwise (it is the point of the panel).
-fn keyhint_at_start() {
+fn speedo_at_start() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let off = |v: &str| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false");
-        let on = match std::env::var_os("VICTORY_KEYHINT") {
-            Some(v) => !off(&v.to_string_lossy()),
-            None => saved("keyhint_shown").as_deref().is_none_or(|v| !off(v)),
-        };
-        KEYHINT.store(on, Relaxed);
+        let on = saved("vehicle_speedo")
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
+        SPEEDO.store(on, Relaxed);
+        feed::set_speedo_enabled(enabled() && on);
+        let metric = saved("vehicle_speedo_unit")
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "kmh" | "kph" | "metric" | "1"));
+        SPEEDO_METRIC.store(metric, Relaxed);
     });
 }
 
-/// Whether the KeyHint panel is shown (F4).
-pub(crate) fn keyhint_shown() -> bool {
-    keyhint_at_start();
-    enabled() && KEYHINT.load(Relaxed)
+/// Whether the bottom-right vehicle speedometer toggle is enabled (default off).
+pub(crate) fn speedo_enabled() -> bool {
+    speedo_at_start();
+    enabled() && SPEEDO.load(Relaxed)
 }
 
-/// Sets the KeyHint panel's visibility and persists it to `overlay.txt`.
-pub(crate) fn set_keyhint(shown: bool) {
-    keyhint_at_start();
-    if KEYHINT.swap(shown, Relaxed) != shown {
-        save("keyhint_shown", if shown { "1" } else { "0" });
-        tracing::info!(shown, "overlay: the KeyHint panel (F4)");
+/// Whether the bottom-right vehicle speedometer should be drawn this frame
+/// (enabled AND player is currently inside a vehicle).
+pub(crate) fn speedo_shown() -> bool {
+    speedo_enabled() && feed::speedo_active()
+}
+
+/// Enables or disables the bottom-right vehicle speedometer and persists the
+/// choice to `overlay.txt`.
+pub(crate) fn set_speedo(shown: bool) {
+    speedo_at_start();
+    if SPEEDO.swap(shown, Relaxed) != shown {
+        save("vehicle_speedo", if shown { "1" } else { "0" });
+        tracing::info!(shown, "overlay: vehicle speedometer");
     }
+    feed::set_speedo_enabled(enabled() && shown);
 }
 
-pub(crate) fn toggle_keyhint() {
-    keyhint_at_start();
-    let shown = !KEYHINT.fetch_xor(true, Relaxed);
-    save("keyhint_shown", if shown { "1" } else { "0" });
-    tracing::info!(shown, "overlay: the KeyHint panel (F4)");
+/// Whether the vehicle speedometer uses KM/H (`true`) instead of MPH (`false`).
+pub(crate) fn speedo_metric() -> bool {
+    speedo_at_start();
+    SPEEDO_METRIC.load(Relaxed)
+}
+
+/// Sets the vehicle speedometer display unit (`false` = MPH, `true` = KM/H)
+/// and persists it to `overlay.txt`.
+pub(crate) fn set_speedo_metric(metric: bool) {
+    speedo_at_start();
+    if SPEEDO_METRIC.swap(metric, Relaxed) != metric {
+        save("vehicle_speedo_unit", if metric { "kmh" } else { "mph" });
+    }
 }
 
 pub(crate) fn set_menu(open: bool) {
     if !enabled() || MENU.swap(open, Relaxed) == open {
         return;
     }
-    tracing::info!(open, "overlay: the menu (F1); while open the title gets no keyboard or mouse");
+    feed::set_menu_open(overlay_active());
+    tracing::info!(open, "overlay: the menu (F1); while open the title gets no keyboard or mouse unless pass-through is on");
     input::menu_changed(open);
 }
 
 /// The upscaler serving the title's FidelityFX, as the Stats tab names it
 /// (`victory_hle::modules::fidelityfx`); `None`: the title's own.
-static UPSCALER: std::sync::Mutex<Option<victory_core::i18n::Message>> = std::sync::Mutex::new(None);
+static UPSCALER: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
 /// Names the upscaler for the Stats tab (read-only there).
-pub fn set_upscaler(line: impl Into<victory_core::i18n::Message>) {
-    *UPSCALER.lock().unwrap_or_else(|e| e.into_inner()) = Some(line.into());
+pub fn set_upscaler(line: String) {
+    *UPSCALER.lock().unwrap_or_else(|e| e.into_inner()) = Some(line);
 }
 
 /// The FSR version the menu chose while playing (3 or 4; 0: none chosen).
@@ -243,7 +262,7 @@ pub(crate) fn frame_interval(ms: f64) {
 
 /// What [`set_upscaler`] named last.
 pub(crate) fn upscaler() -> Option<String> {
-    UPSCALER.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(ToString::to_string)
+    UPSCALER.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// Pixels per egui point for a picture `height` lines high, at the scale
@@ -272,5 +291,25 @@ mod tests {
         assert!(hud_initial_state(None, Some("1")));
         assert!(hud_initial_state(Some(OsStr::new("1")), Some("0")));
         assert!(!hud_initial_state(Some(OsStr::new("0")), Some("1")));
+    }
+
+    #[test]
+    fn menu_open_feed_stays_true_with_passthrough_enabled() {
+        let prev_pt = crate::live::MENU_PASSTHROUGH.get();
+        let prev_menu = MENU.load(Relaxed);
+        crate::live::MENU_PASSTHROUGH.store(true);
+        MENU.store(false, Relaxed);
+        feed::set_menu_open(false);
+
+        set_menu(true);
+        assert!(feed::menu_open(), "feed::menu_open must stay true while menu is open even with Move: ON");
+        assert!(!captured(), "captured stays false with Move: ON and no focused text box");
+
+        set_menu(false);
+        assert!(!feed::menu_open());
+
+        MENU.store(prev_menu, Relaxed);
+        crate::live::MENU_PASSTHROUGH.store(prev_pt);
+        feed::set_menu_open(overlay_active());
     }
 }

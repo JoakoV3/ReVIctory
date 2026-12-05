@@ -1447,16 +1447,6 @@ impl Drop for Recording {
                 STATS[3].fetch_add(1, Relaxed);
                 super::close(inner.back as This);
             }
-            // Drop any unsubmitted `HostList` (D3D12 command allocator) before
-            // caching the backing shell in `BACKS`, so abandoned recordings do
-            // not hoard hundreds of MB of command allocators.
-            // SAFETY: `inner.back` is exclusively owned by this dropped `Recording`.
-            unsafe {
-                let back = &mut *(inner.back as *mut List);
-                back.host = None;
-                back.earlier.clear();
-                back.gate.clear();
-            }
             const BACKS_MOST: usize = 256;
             let keep = {
                 let mut backs = held(&BACKS);

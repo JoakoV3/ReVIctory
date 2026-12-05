@@ -307,6 +307,7 @@ impl Window {
                 ),
             ),
         ];
+        let rows: Vec<(String, String)> = rows.into_iter().map(|(k, v)| (k, v.to_string())).collect();
         victory_gpu::overlay::feed::publish("runtime.title_streaming_victory_title_stream_probe", rows);
     }
 

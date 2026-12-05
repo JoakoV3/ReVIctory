@@ -456,7 +456,7 @@ pub fn use_host_dir(dir: &Path) -> Result<(), String> {
         version,
         "FidelityFX: selected PC upscaler (in place of the title's console FidelityFX)"
     );
-    victory_gpu::overlay::set_upscaler(message_format!("gpu_status.amd_fsr_pc_fidelity_fx", version));
+    victory_gpu::overlay::set_upscaler(message_format!("gpu_status.amd_fsr_pc_fidelity_fx", version).to_string());
     // FSR frame generation, if asked for (VICTORY_FSR_FRAMEGEN): its DLL from
     // the same folder; without it, upscaling only (said which file to copy).
     victory_gpu::framegen::use_dir(dir);
@@ -672,7 +672,7 @@ fn newest_3_1(offered: &[(u64, String)]) -> Option<usize> {
 /// 3.1 the newest FSR 3.1 (even where the card has FSR 4); for 4, FSR 4.1.2
 /// where there is one, otherwise the newest 3.1 (which runs on any D3D12
 /// card; AMD offers 4 on few). Without one, what was offered is said.
-fn choose(mut offered: Vec<(u64, String)>, wanted: FsrVersion) -> Result<(u64, String), String> {
+fn choose(offered: Vec<(u64, String)>, wanted: FsrVersion) -> Result<(u64, String), String> {
     let at = match wanted {
         FsrVersion::Fsr4 => offered
             .iter()
@@ -680,10 +680,8 @@ fn choose(mut offered: Vec<(u64, String)>, wanted: FsrVersion) -> Result<(u64, S
             .or_else(|| newest_3_1(&offered)),
         FsrVersion::Fsr3_1 => newest_3_1(&offered),
     };
-    if let Some(at) = at
-        && at < offered.len()
-    {
-        return Ok(offered.swap_remove(at));
+    if let Some(at) = at {
+        return Ok(offered.into_iter().nth(at).unwrap());
     }
     let names: Vec<&str> = offered.iter().map(|(_, name)| name.as_str()).collect();
     let names = if names.is_empty() { "nothing".into() } else { names.join(", ") };
@@ -867,7 +865,6 @@ extern "C" fn ffxCreateContext(
         return NO_PROVIDER;
     }
     // SAFETY: a successful SDK creation wrote an opaque context into this slot.
-    let handle = unsafe { *context } as usize;
     tracing::info!(
         provider = name.as_deref().unwrap_or("?"),
         id = format_args!("{:#x}", version.id),
@@ -877,7 +874,7 @@ extern "C" fn ffxCreateContext(
         "FidelityFX: upscaler context on the host"
     );
     CONTEXTS.lock().unwrap_or_else(|e| e.into_inner()).insert(
-        handle,
+        unsafe { *context } as usize,
         Arc::new(Context {
             live: Mutex::new(true),
             first_dispatch: std::sync::Once::new(),
@@ -937,10 +934,7 @@ extern "C" fn ffxDestroyContext(context: *mut *mut c_void, memory: *const c_void
     // The guest releases a context after submitting its frames. The host
     // may still be executing their lists, even after guest Execute returns.
     victory_gpu::external::finish_submitted();
-    let code = victory_gpu::external::measured_card("FidelityFX upscaler contexts", || {
-        // SAFETY: live host context verified in `CONTEXTS` and submitted GPU work has finished.
-        unsafe { (host.destroy)(context, memory) }
-    });
+    let code = victory_gpu::external::measured_card("FidelityFX upscaler contexts", || unsafe { (host.destroy)(context, memory) });
     if code == OK {
         *live = false;
         *ctx.other.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -979,11 +973,9 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 let q = unsafe { *desc.cast::<GetRenderResolution>() };
                 let (rw, rh) = dlss_render_resolution(q.display_width, q.display_height, q.quality_mode);
                 if !q.out_render_width.is_null() {
-                    // SAFETY: non-null caller output pointer for render width.
                     unsafe { *q.out_render_width = rw };
                 }
                 if !q.out_render_height.is_null() {
-                    // SAFETY: non-null caller output pointer for render height.
                     unsafe { *q.out_render_height = rh };
                 }
                 return OK;
@@ -998,7 +990,6 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 };
                 let phases = (8.0 * ratio * ratio).ceil().max(8.0) as i32;
                 if !q.out_phase_count.is_null() {
-                    // SAFETY: non-null caller output pointer for jitter phase count.
                     unsafe { *q.out_phase_count = phases };
                 }
                 return OK;
@@ -1009,11 +1000,9 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 let count = q.phase_count.max(1);
                 let phase = q.index.rem_euclid(count) + 1;
                 if !q.out_x.is_null() {
-                    // SAFETY: non-null caller output pointer for jitter X offset.
                     unsafe { *q.out_x = halton(phase, 2) - 0.5 };
                 }
                 if !q.out_y.is_null() {
-                    // SAFETY: non-null caller output pointer for jitter Y offset.
                     unsafe { *q.out_y = halton(phase, 3) - 0.5 };
                 }
                 return OK;
@@ -1023,7 +1012,6 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 let q = unsafe { *desc.cast::<MemoryUsageWithDevice>() };
                 if !q.usage.is_null() {
                     let vram = victory_gpu::dlss::dlss_estimated_vram_bytes();
-                    // SAFETY: non-null caller output pointer for `FfxEffectMemoryUsage` (`[u64; 2]`).
                     unsafe { *q.usage.cast::<[u64; 2]>() = [vram, 0] };
                 }
                 return OK;
@@ -1033,7 +1021,6 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 let q = unsafe { *desc.cast::<GpuMemoryUsageQuery>() };
                 if !q.usage.is_null() {
                     let vram = victory_gpu::dlss::dlss_estimated_vram_bytes();
-                    // SAFETY: non-null caller output pointer for `FfxEffectMemoryUsage` (`[u64; 2]`).
                     unsafe { *q.usage = [vram, 0] };
                 }
                 return OK;
@@ -1042,17 +1029,13 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
                 // SAFETY: matches `ffxQueryDescGetVersions`.
                 let q = unsafe { *desc.cast::<GetVersions>() };
                 if !q.count.is_null() {
-                    // SAFETY: non-null caller input/output version count pointer.
                     let cap = unsafe { *q.count };
-                    // SAFETY: non-null caller input/output version count pointer.
                     unsafe { *q.count = 1 };
                     if cap >= 1 {
                         if !q.ids.is_null() {
-                            // SAFETY: non-null caller output array with capacity `cap >= 1`.
                             unsafe { *q.ids = 1 };
                         }
                         if !q.names.is_null() {
-                            // SAFETY: non-null caller output array with capacity `cap >= 1`; static C string lives forever.
                             unsafe { *q.names = c"DLSS".as_ptr() };
                         }
                     }
@@ -1080,17 +1063,13 @@ extern "C" fn ffxQuery(context: *mut *mut c_void, desc: *mut Header) -> u32 {
     // Substitute the native device; the SDK returns values through the
     // title's original output pointers in both request structures.
     if kind == GET_VERSIONS {
-        // SAFETY: `desc` has kind `GET_VERSIONS`, matching `GetVersions`.
         let mut query = unsafe { *desc.cast::<GetVersions>() };
         query.device = host.device.as_raw();
-        // SAFETY: `query` holds a live native device pointer and the title's output pointers.
         return unsafe { (host.query)(context, &mut query.header) };
     }
     if kind == MEMORY_USAGE_WITH_DEVICE {
-        // SAFETY: `desc` has kind `MEMORY_USAGE_WITH_DEVICE`, matching `MemoryUsageWithDevice`.
         let mut query = unsafe { *desc.cast::<MemoryUsageWithDevice>() };
         query.device = host.device.as_raw();
-        // SAFETY: `query` holds a live native device pointer and the title's output pointer.
         return unsafe { (host.query)(context, &mut query.header) };
     }
     // SAFETY: as above.
@@ -1189,7 +1168,7 @@ extern "C" fn ffxDispatch(context: *mut *mut c_void, desc: *mut Header) -> u32 {
             victory_gpu::overlay::set_upscaler(message_format!(
                 "gpu_status.amd_fsr_pc_fidelity_fx_x_to_x",
                 name, dispatch.render_size[0], dispatch.render_size[1], output_size[0], output_size[1]
-            ));
+            ).to_string());
         }
         code
     })
@@ -1423,7 +1402,6 @@ fn record_dispatch(
             );
             return PARAMETER;
         };
-        // SAFETY: `texture` is a live host ID3D12Resource obtained from the command list.
         let desc = unsafe { texture.GetDesc() };
         backing_extents[index] = Some((desc.Width, desc.Height));
         let needed = minimum_extent(
@@ -1469,7 +1447,7 @@ fn record_dispatch(
                 dispatch.render_size[1],
                 output_size[0],
                 output_size[1]
-            ));
+            ).to_string());
         });
     } else {
         once!(

@@ -112,7 +112,7 @@ fn run(base: usize) {
             .zip(now.iter().zip(at_start))
             .map(|(k, (&value, &start))| TitleKnob { name: k.name, value, start, max: k.max })
             .collect();
-        victory_gpu::overlay::feed::publish_title_settings(knobs, editable(), update_seen());
+        victory_gpu::overlay::feed::publish_title_settings(knobs, editable().map_err(|m| m.to_string()), update_seen());
         check_expected(&now);
         if last.as_ref() != Some(&now) {
             if last.is_some() || now.iter().any(|&v| v != 0) {
@@ -260,15 +260,15 @@ fn take(base: usize, manager: *mut u8, changes: &[(&'static str, u32)], path: Pa
             let set: Vec<(&'static str, u32)> = changes.to_vec();
             *EXPECTED.lock().unwrap_or_else(|e| e.into_inner()) = Some((std::time::Instant::now(), set));
             tracing::info!(levels = %what.in_language(Language::English), by = %by.in_language(Language::English), "menu: the title's quality levels asked of its settings request; reading them back");
-            title_settings_outcome(Outcome::Waiting, message_format!("runtime.graphics.verifying", by = by, what = what));
+            title_settings_outcome(Outcome::Waiting, message_format!("runtime.graphics.verifying", by = by, what = what).to_string());
         }
         Ok((what, false)) => {
             tracing::info!(levels = %what.in_language(Language::English), by = %by.in_language(Language::English), "menu: the title's settings request saw no change (forced apply ran)");
-            title_settings_outcome(Outcome::Applied, message_format!("runtime.applied_what", what = what));
+            title_settings_outcome(Outcome::Applied, message_format!("runtime.applied_what", what = what).to_string());
         }
         Err(why) => {
             tracing::warn!(why = %why.in_language(Language::English), by = %by.in_language(Language::English), "title settings: the menu's levels not asked of the title");
-            title_settings_outcome(Outcome::Refused, message_format!("runtime.not_applied_why", why = why));
+            title_settings_outcome(Outcome::Refused, message_format!("runtime.not_applied_why", why = why).to_string());
         }
     }
 }
@@ -322,11 +322,11 @@ fn check_expected(now: &[u32]) {
     if lost.is_empty() {
         let details = join_levels(&held);
         tracing::info!(levels = %details.in_language(Language::English), "title settings: the levels asked for hold");
-        title_settings_outcome(Outcome::Applied, message_format!("runtime.applied", details));
+        title_settings_outcome(Outcome::Applied, message_format!("runtime.applied", details).to_string());
     } else {
         let details = join_levels(&lost);
         tracing::warn!(lost = %details.in_language(Language::English), "title settings: the levels asked for do not hold (the game put them back, or has not applied them)");
-        title_settings_outcome(Outcome::Refused, message_format!("runtime.graphics.reverted", details));
+        title_settings_outcome(Outcome::Refused, message_format!("runtime.graphics.reverted", details).to_string());
     }
     *expected = None;
 }
