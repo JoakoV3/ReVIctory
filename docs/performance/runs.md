@@ -527,3 +527,65 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 04:15:50.023 | 20.40 | 49.10 | 14.20 | 19.00 | 6.10 | 10206 |
 | 04:15:34.628 | 20.70 | 48.40 | 12.80 | 18.50 | 6.20 | 9812 |
 
+
+## vbs-off
+
+- **Log:** `play-1796455750.log`
+- **Ventana:** 04:29:17.625 → 04:32:15.179 (3 min)
+- **Muestras:** 35 totales; 21 con draws ≥ 500; 21 con `pipe=0`
+- **Notas:** VBS/HVCI off; focused=false; 0 hitches; sin ganancia vs ab-agresivo
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 23.20 / 21.80 / 23.22 |
+| Draws medios | 9037.10 |
+| prep / thin / idle | 9.81 / 10.51 / 14.62 ms |
+| prep/draw / thin/draw | 1.09 / 1.16 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 23.20 / 21.80 |
+| prep/draw / thin/draw limpio | 1.09 / 1.16 µs |
+| GPU | 0.37 ms |
+| Pipelines | 4204 desde caché del driver, 0 recompiladas por el driver, 3 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3002 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 04:30:38.310 | 18.70 | 53.40 | 8.30 | 12.20 | 17.80 | 6072 |
+| 04:31:34.215 | 21.60 | 46.20 | 9.60 | 12.60 | 12.10 | 9536 |
+| 04:30:43.417 | 21.80 | 45.90 | 10.00 | 15.10 | 10.80 | 9550 |
+| 04:31:44.462 | 22.20 | 45.10 | 11.00 | 11.80 | 13.70 | 9907 |
+| 04:32:04.924 | 22.30 | 44.90 | 9.90 | 9.90 | 16.10 | 9814 |
+
+
+## vbs-off-focus
+
+- **Log:** `play-1796456012.log`
+- **Ventana:** 04:33:40.303 → 04:35:14.752 (1.6 min)
+- **Muestras:** 19 totales; 8 con draws ≥ 500; 8 con `pipe=0`
+- **Notas:** VBS/HVCI off; focused=false; 1 hitch 1.7 s (transición); sin ganancia vs ab-agresivo
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 23.40 / 0.60 / 20.76 |
+| Draws medios | 7688.38 |
+| prep / thin / idle | 25.19 / 128.75 / 18.25 ms |
+| prep/draw / thin/draw | 3.28 / 16.75 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 23.40 / 21.50 |
+| prep/draw / thin/draw limpio | 1.18 / 1.15 µs |
+| GPU | 0.53 ms |
+| Pipelines | 4269 desde caché del driver, 0 recompiladas por el driver, 0 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 2978 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 04:34:38.906 | 0.60 | 1706.10 | 132.50 | 962.50 | 36.00 | 2938 |
+| 04:34:49.185 | 21.50 | 46.60 | 8.90 | 13.20 | 14.40 | 7136 |
+| 04:35:14.752 | 21.80 | 45.90 | 10.70 | 13.10 | 14.00 | 10196 |
+| 04:35:09.653 | 21.90 | 45.60 | 12.40 | 9.70 | 16.70 | 10109 |
+| 04:34:54.299 | 23.40 | 42.70 | 9.30 | 10.90 | 15.20 | 9859 |
+

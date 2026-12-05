@@ -152,12 +152,15 @@ de la tabla de arriba.
    rediseño. La memo de argumentos raíz no vale la pena (<0,3% del proceso).
 8. **La palanca que sí movió los FPS fue dibujar menos**: LOD 0.5 + small cull
    2.5 dio +16% FPS y −37% de `thin`.
+9. **VBS/HVCI apagado no movió los FPS**: p50 23,2–23,4 vs 23,3 de
+   `ab-agresivo`, con el mismo `prep/draw`/`thin/draw`. No compensa el costo
+   de seguridad; recomendado revertir con `tools\vbs-on.ps1`.
 
 ## Próximas pruebas
 
-- **VBS/HVCI apagado** (2026-12-05 04:24, reinicio 04:25): `VirtualizationBasedSecurityStatus=0`,
-  `SecurityServicesRunning=0`, `HypervisorPresent=False`. Falta medir
-  `vbs-off` (misma ruta/quieto 90 s) contra `ab-agresivo`; detalle en
+- **VBS/HVCI apagado**: medido (`vbs-off` y `vbs-off-focus`): p50 23,2–23,4
+  vs 23,3 de `ab-agresivo`, **sin ganancia**; el hitch de 1,7 s fue una
+  transición/carga. Recomendado revertir con `tools\vbs-on.ps1`; detalle en
   [`vbs-off.md`](vbs-off.md).
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
   misma ruta para ver si el lagazo de 743 ms baja.

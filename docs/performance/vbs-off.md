@@ -72,16 +72,26 @@ SecurityServicesConfigured = 0
 HypervisorPresent = False
 ```
 
-El cambio quedó aplicado. Falta medir el efecto en FPS con la corrida
-`vbs-off` (misma ruta, quieto 90 s en zona densa, ventana en foco).
+El cambio quedó aplicado.
+
+## Resultados
+
+| Corrida | FPS p50 | prep/draw | thin/draw | Hitches | Foco |
+|---|---:|---:|---:|---:|---|
+| `vbs-off` (`play-1796455750`) | 23,2 | 1,09 µs | 1,16 µs | 0 | false |
+| `vbs-off-focus` (`play-1796456012`) | 23,4 | 1,18 µs | 1,15 µs | 1 (1,7 s) | false |
+| `ab-agresivo` (VBS on) | 23,3 | 1,18 µs | 1,12 µs | 0 | true |
+
+- **No hay ganancia medible:** p50 y coste por draw quedaron iguales.
+- El hitch de 1,7 s de `vbs-off-focus` tuvo 1.741 first binds, 5 shaders y
+  streaming: es una transición/carga, no VBS.
+- Las dos corridas quedaron `focused=false`; aun así el p50 coincide con
+  `ab-agresivo`, que sí tenía foco.
+- **Conclusión:** VBS/HVCI off no compensa el costo de seguridad.
+  Recomendado revertir con `tools\vbs-on.ps1` y reiniciar. No parece
+  necesario otra corrida de confirmación.
 
 ## Medición
 
-Después del reinicio, misma ruta/quieto 90 s en zona densa, ventana en foco:
-
-```powershell
-.\test-run.ps1 -Name vbs-off -Set @()
-```
-
-`test-run.ps1` ya usa `threads=auto` (9/4) y LOD 0.5 / cull 2.5. Comparar
-contra `ab-agresivo` (23,0 fps, 9/4, LOD agresivo) y `ab-hilos-max`.
+Ya hecha con `test-run.ps1 -Name vbs-off` y `vbs-off-focus`; ambas usan
+`threads=auto` (9/4) y LOD 0.5 / cull 2.5.

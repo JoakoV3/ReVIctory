@@ -269,9 +269,11 @@ En `C:\Games\ReVIctory-Src`:
   binds, 64 shaders, 2 Bink, streaming) y 2 de ~60 ms por streaming. No es el
   reset de `MirrorCache`; los lagazos restantes son de carga.
 - **VBS/HVCI apagado** (04:24, reinicio 04:25): `HVCI=0`, `VBS=0`,
-  `VirtualizationBasedSecurityStatus=0`, `HypervisorPresent=False`. Scripts:
-  `tools/vbs-off.ps1` / `vbs-on.ps1` / `vbs-status.ps1`; respaldo
-  `vbs-off-backup.txt`. Falta medir la corrida `vbs-off`.
+  `VirtualizationBasedSecurityStatus=0`, `HypervisorPresent=False`. Medido:
+  `vbs-off` p50 23,2 y `vbs-off-focus` 23,4 vs 23,3 de `ab-agresivo`, mismo
+  `prep/draw`/`thin/draw`; **sin ganancia**. El hitch de 1,7 s fue una
+  transición (1.741 first binds + streaming). Recomendado revertir con
+  `tools/vbs-on.ps1`; scripts `vbs-off.ps1` / `vbs-on.ps1` / `vbs-status.ps1`.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -279,8 +281,8 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. Medir `vbs-off` (misma ruta, quieto 90 s, foco) y comparar con
-   `ab-agresivo` (23,0 fps) / `ab-hilos-max`.
+1. **Revertir VBS/HVCI** (`tools\vbs-on.ps1` + reinicio): no dio FPS y baja
+   seguridad.
 2. `WARM ALL` (o `WARM USED` tras visitar la transición) y repetir la ruta
    para ver si baja el lagazo de 743 ms. Probar también tuning de
    DirectStorage (`_WORKERS`, `_PRIORITY`, `VICTORY_TITLE_TEX_JOB_CAPS`).
