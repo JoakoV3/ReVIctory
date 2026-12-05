@@ -160,6 +160,9 @@ de la tabla de arriba.
 10. **Capar la prioridad de los hilos del título empeora**: `prio0` 21,5 fps
     y `prio1` 22,0 a ~9k draws vs **23,3 sin cap**. Los hilos del título
     necesitan su prioridad; `VICTORY_TITLE_PRIORITY_MAX` queda default off.
+11. **`VICTORY_GPU_RO_SKIP=1` no hizo nada en la escena medida**: notó los
+    rangos GPU-read-only pero **0 escrituras recortadas**; p50 23,7 vs 23,3
+    (ruido/ruta). Queda default off; no hay evidencia para adoptarlo.
 
 ## Próximas pruebas
 
@@ -169,9 +172,9 @@ de la tabla de arriba.
   [`vbs-off.md`](vbs-off.md).
 - ~~`VICTORY_TITLE_PRIORITY_MAX=0/1`~~: probado quieto; peor que sin cap
   (21,5 / 22,0 vs 23,3 fps). No adoptar.
-- **`VICTORY_GPU_RO_SKIP=1`**: implementado como override en AMD; validar
-  visualmente. En NVIDIA dio +16% en un caso; en AMD no está medido.
-- `VICTORY_CARD_STEPS=2` (y `=1` si hay artefactos).
+- ~~`VICTORY_GPU_RO_SKIP=1`~~: probado; **0 escrituras recortadas** en la
+  escena densa y sin ganancia. Queda default off.
+- **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos).
 - `VICTORY_TEXTURE_STAGE_MS=24` para los hitches de streaming.
 - `VICTORY_CARD_BUFFERS_MIN_KB=64`; después `VICTORY_CARD_ALL=1` por separado.
 - `VICTORY_LANE_CORE=1`.

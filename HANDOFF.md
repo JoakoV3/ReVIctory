@@ -281,7 +281,8 @@ En `C:\Games\ReVIctory-Src`:
   el override `VICTORY_GPU_RO_SKIP=1` en AMD
   (`crates/victory-gpu/src/shadow.rs`). El cap de prioridad se probó en zona
   densa y **empeora** (`prio0` 21,5 y `prio1` 22,0 vs 23,3 sin cap); queda
-  default off. `GPU_RO_SKIP` sigue pendiente de medir.
+  default off. `GPU_RO_SKIP` se probó: **0 escrituras recortadas** en la
+  escena densa y sin ganancia; queda default off.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -289,10 +290,9 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. **`VICTORY_GPU_RO_SKIP=1`** en AMD: validar visualmente y comparar con
-   `ab-agresivo` (23,3 fps).
-2. **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos),
-   `VICTORY_TEXTURE_STAGE_MS=24`, `VICTORY_CARD_BUFFERS_MIN_KB=64`,
+1. **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos): mover fills/copias
+   de constantes a la GPU idle; 1–4 ms de `prep`.
+2. `VICTORY_TEXTURE_STAGE_MS=24`, `VICTORY_CARD_BUFFERS_MIN_KB=64`,
    `VICTORY_LANE_CORE=1`.
 3. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
 4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
