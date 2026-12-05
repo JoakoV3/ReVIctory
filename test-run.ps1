@@ -4,11 +4,12 @@
 #   .\test-run.ps1 -Name order0 -Set 'VICTORY_THIN_ORDER=0'
 param(
     [Parameter(Mandatory = $true)][string]$Name,
-    [string[]]$Set = @()
+    [string[]]$Set = @(),
+    [string]$Exe = 'C:\Games\ReVIctory-Src\target\release\victory.exe'
 )
 
 $ErrorActionPreference = 'Continue'
-$exe = 'C:\Games\ReVIctory-Src\target\release\victory.exe'
+$exe = $Exe
 $launcherTxt = Join-Path $env:LOCALAPPDATA 'revictory\launcher.txt'
 $game = ((Get-Content $launcherTxt | Where-Object { $_ -match '^exe=' } | Select-Object -First 1) -replace '^exe=', '').Trim()
 if (-not $game -or -not (Test-Path $game)) { throw "No encuentro el ejecutable del juego en $launcherTxt" }

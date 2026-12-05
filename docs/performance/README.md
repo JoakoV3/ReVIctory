@@ -231,6 +231,10 @@ de la tabla de arriba.
     `ExitProcess` y no escribía el `.profraw` — parchear el `Exit` para llamar
     `__llvm_profile_write_file()`; (c) `llvm-profdata` debe ser el de la
     toolchain **1.98.1** (el de `stable` no lee el formato v10).
+25. **#134/#133 (AVX-512) revertidos**: en `avx-dense` el cull espacial
+    AVX-512 dropeó geometría (`draws=1271` vs ~6k, `indirect_dropped=1375`) y
+    disparó recompilaciones masivas de pipeline. No adoptar en este build/CPU
+    (Zen 4); quedan revertidos en `integration`.
 
 ## Próximas pruebas
 

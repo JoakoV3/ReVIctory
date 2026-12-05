@@ -1179,3 +1179,4 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 15:05:31.957 | 23.40 | 42.70 | 15.00 | 6.40 | 10.80 | 8231 |
 | 15:00:05.829 | 23.40 | 42.80 | 14.80 | 7.90 | 7.30 | 8107 |
 
+
