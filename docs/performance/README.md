@@ -185,6 +185,9 @@ de la tabla de arriba.
     (6.398 draws). En buckets emparejados gana +1,4 fps en 4-6k (29,9 vs
     28,5) y +0,4 en 10k+ (23,3 vs 22,9); `thin` cae a la mitad (3,9 vs
     7,7 ms en 4-6k) y el p10 sube a 23,2. VRAM máx 7.270 MB, sin artefactos.
+16. **`VICTORY_LANE_CORE=1` empeora**: en 4-6k, 27,0 fps y `thin` 10,0 ms vs
+    29,9 / 3,9 de `cardall`. Reservar un núcleo al lane deja a los 9 hilos de
+    `thin` con menos CPU; el `idle` baja pero el frame neto sube. Default off.
 
 ## Próximas pruebas
 

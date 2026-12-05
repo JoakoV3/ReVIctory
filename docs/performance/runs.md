@@ -837,3 +837,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 12:45:58.692 | 23.20 | 43.00 | 10.70 | 14.60 | 7.80 | 10380 |
 | 12:46:59.937 | 23.30 | 42.90 | 12.10 | 13.00 | 10.10 | 10342 |
 
+
+## lanecore-dense
+
+- **Log:** `play-1796485686.log`
+- **Ventana:** 12:48:13.530 → 12:50:53.049 (2.7 min)
+- **Muestras:** 32 totales; 23 con draws ≥ 500; 23 con `pipe=0`
+- **Notas:** VICTORY_LANE_CORE=1
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 25.20 / 20.90 / 25.08 |
+| Draws medios | 6617.96 |
+| prep / thin / idle | 9.44 / 12.60 / 8.03 ms |
+| prep/draw / thin/draw | 1.43 / 1.90 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 25.20 / 20.90 |
+| prep/draw / thin/draw limpio | 1.43 / 1.90 µs |
+| GPU | 0.03 ms |
+| Pipelines | 4343 desde caché del driver, 0 recompiladas por el driver, 0 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 2978 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 12:49:00.660 | 10.50 | 95.20 | 18.60 | 49.60 | 11.70 | 12112 |
+| 12:49:05.824 | 19.70 | 50.80 | 12.50 | 17.10 | 9.40 | 11587 |
+| 12:49:56.903 | 20.90 | 47.80 | 10.20 | 18.60 | 8.10 | 8862 |
+| 12:50:02.001 | 21.80 | 46.00 | 9.80 | 12.90 | 11.40 | 8953 |
+| 12:49:10.927 | 24.00 | 41.70 | 9.60 | 13.60 | 5.00 | 5648 |
+

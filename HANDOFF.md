@@ -297,6 +297,8 @@ En `C:\Games\ReVIctory-Src`:
 - **`VICTORY_CARD_ALL=1` adoptado** (default en `test-run.ps1` y
   `launcher.txt`): `cardall-dense` +1,4 fps en 4-6k (29,9 vs 28,5) y +0,4 en
   10k+; `thin` cae a la mitad; p10 23,2. VRAM máx 7.270 MB, sin artefactos.
+- **`VICTORY_LANE_CORE=1` descartado**: en 4-6k 27,0 fps vs 29,9 de
+  `cardall`; reservar un núcleo al lane encarece `thin`. Default off.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -304,12 +306,11 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. `VICTORY_LANE_CORE=1` (reserva núcleos al lane; CPU ya saturado).
-2. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
-4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
-   el harness ya pone); `VICTORY_VEHICLE_LOD_BIAS=1.5`.
-5. LOD/cull más decidido (`LOD_SCALE=0.45`, `SMALL_CULL=2.8`), midiendo pop-in.
-6. Código: `TAKE_BLOCKS`, `VIEW_SHAPES`+`FxHasher`, `SHARED_TABLES`,
+1. LOD/cull más decidido (`LOD_SCALE=0.45`, `SMALL_CULL=2.8`), midiendo pop-in:
+   es la palanca que más FPS dio (+16 % con 0.5/2.5).
+2. `VICTORY_VEHICLE_LOD_BIAS=1.5`; después `VICTORY_JOIN_LISTS=96`.
+3. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
+4. Código: `TAKE_BLOCKS`, `VIEW_SHAPES`+`FxHasher`, `SHARED_TABLES`,
    `PLACED_FILLS`/`DUE_INDEX` para hitches; después `State::tables`/`mirror_inner`.
 
 ### Criterio de comparación
