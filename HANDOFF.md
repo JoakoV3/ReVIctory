@@ -225,6 +225,12 @@ En `C:\Games\ReVIctory-Src`:
       -Label "order0" -Notes "VICTORY_THIN_ORDER=0; misma ruta; caché caliente"
   ```
 
+- **`tools/compare-runs.ps1`** — compara dos corridas registradas:
+  ```powershell
+  .\tools\compare-runs.ps1 -A integracion-warm -B mirrorcache
+  ```
+  Avisa si hay pipelines frescas o draws distintos que invaliden la comparación.
+
 ---
 
 ## 8. Estado actual y pruebas pendientes

@@ -13,6 +13,8 @@ sin depender del historial del chat.
   `MirrorCache`/`ListViews` y el perfil de CPU que lo motivó.
 - `tools/record-run.ps1` — genera/actualiza `runs.csv` y `runs.md` a partir de
   un `play-*.log`.
+- `tools/compare-runs.ps1` — compara dos corridas del diario y avisa si hay
+  compilaciones frescas o draws distintos que invaliden la comparación.
 
 ## Cómo registrar una corrida
 
