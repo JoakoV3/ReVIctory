@@ -11,6 +11,11 @@ sin depender del historial del chat.
 - [`runs.md`](runs.md) — la misma información en detalle, con los peores frames.
 - [`mirror-cache-fix.md`](mirror-cache-fix.md) — el análisis del arreglo de
   `MirrorCache`/`ListViews` y el perfil de CPU que lo motivó.
+- [`cpu-profile-diag.md`](cpu-profile-diag.md) — perfil de CPU en zona densa
+  (CPU saturada), por qué fallan las memos de `State::tables` y el A/B de
+  LOD/cull que quedó adoptado.
+- `tools/profile-run.ps1` y [`tools/etlprof`](../../tools/etlprof/README.md) —
+  grabar un perfil WPR del juego ya lanzado y leerlo sin WPA/xperf.
 - `tools/record-run.ps1` — genera/actualiza `runs.csv` y `runs.md` a partir de
   un `play-*.log`.
 - `tools/compare-runs.ps1` — compara dos corridas del diario y avisa si hay
@@ -73,6 +78,29 @@ sobrescribe corridas anteriores.
 | lodcull | `LOD_SCALE=0.9`, `SMALL_CULL=1.15` | 19,00 | 19,00 | 8.150 | 1,63 µs | 1,57 µs | 4 | 1 |
 | mirrorcache | fix `e6c8218` | 22,20 | 22,50 | 7.480 | 1,50 µs | 1,55 µs | 8 | 1 |
 
+### A/B de LOD/cull (2026-12-05, quieto en el mismo punto)
+
+Misma partida, ~90 s sin tocar nada, misma vista; medias de la ventana
+quieta sin frames con pipelines compilándose (detalle en
+[`cpu-profile-diag.md`](cpu-profile-diag.md)).
+
+| Corrida | LOD / small cull | FPS | vs. base | Draws | prep | thin |
+|---|---|---:|---:|---:|---:|---:|
+| ab-base | 1.0 / 1.0 | 19,8 | — | 12.466 | 13,2 ms | 17,4 ms |
+| ab-pc (preset del launcher) | 0.85 / 1.35 | 20,6 | +4% | 12.228 | 13,3 ms | 16,4 ms |
+| **ab-agresivo** | **0.5 / 2.5** | **23,0** | **+16%** | **10.098** | 11,3 ms | 11,0 ms |
+
+| ab-calidad (agresiva + calidades) | 0.5 / 2.5 + árboles, decals y partículas 0, sombras 1 | 23,2 | +17% | 9.450 | 11,2 ms | 9,8 ms |
+
+`ab-calidad` (`play-1796454280`, `VICTORY_TITLE_QUALITY=treeQuality=0,decalQuality=0,particleQuality=0,localShadowQuality=1,directionalShadowQuality=1`)
+casi no suma sobre la agresiva: +0,2 FPS (dentro del ruido), −6% draws. No
+compensa lo que se pierde en la imagen: **no adoptada**.
+
+**Adoptada la agresiva** (visualmente aceptable): va en `extra=` de
+`launcher.txt` (respaldo `launcher.txt.bak-before-lodcull`) y en
+`test-run.ps1`. Las corridas desde entonces dibujan ~19% menos draws que las
+de la tabla de arriba.
+
 "Limpio" = frames con `pipe=0` y `ms < 100`. "Hitches" = frames de gameplay con `ms ≥ 100`.
 
 ## Conclusiones
@@ -101,6 +129,14 @@ sobrescribe corridas anteriores.
    ~265 ms). `WARM ALL`/warm tras visitar esas zonas y el tuning de
    DirectStorage son las palancas para eso, no `MirrorCache`.
 
+7. **La CPU está saturada** (10,5 de 12 hilos lógicos en zona densa) y no
+   hay un desperdicio grande escondido; el 14% de kernel es en buena parte el
+   propio perfilado. La memo de entradas de `State::tables` acierta 83% y el
+   97% de sus fallos son entradas nuevas en cada lista: está en su piso sin un
+   rediseño. La memo de argumentos raíz no vale la pena (<0,3% del proceso).
+8. **La palanca que sí movió los FPS fue dibujar menos**: LOD 0.5 + small cull
+   2.5 dio +16% FPS y −37% de `thin`.
+
 ## Próximas pruebas
 
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
@@ -109,8 +145,10 @@ sobrescribe corridas anteriores.
   `VICTORY_TITLE_TEX_JOB_CAPS`, staging, para los picos de ~60 ms.
 - `VICTORY_THIN_ORDER=0` con caché caliente y misma ruta.
 - `VICTORY_THIN_THREADS=12` + `VICTORY_WIDE_THREADS=6` (`threads=max`).
-- LOD/cull más decidido o A/B controlado (`LOD_SCALE=0.85`,
-  `SMALL_CULL=1.35`), midiendo pop-in.
-- `VICTORY_STATS_LOG=1` en una corrida corta para desglosar `prep`.
-- Después: optimizar `State::tables`/`mirror_inner` (batch de descriptores,
-  memoizar `readable`, reducir trabajo por entrada).
+- ~~LOD/cull A/B~~: hecho, adoptado 0.5/2.5.
+- ~~`VICTORY_STATS_LOG=1` y memos de `State::tables`~~: hecho, en su piso.
+- ~~Calidad del título (`VICTORY_TITLE_QUALITY`)~~: probado árboles, decals,
+  partículas y sombras bajos; +0,2 FPS, no vale la pena.
+- `VICTORY_VEHICLE_LOD_BIAS` (sin probar).
+- ~160 draws descartados por frame en las tres corridas A/B con `pipe=0`:
+  ver por qué (puede ser algo visual que falta, no solo rendimiento).

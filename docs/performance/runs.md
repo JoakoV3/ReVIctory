@@ -188,3 +188,280 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 02:36:41.137 | 17.50 | 57.20 | 19.10 | 11.70 | 12.50 | 8671 |
 | 02:36:20.508 | 17.90 | 55.80 | 16.30 | 15.30 | 11.20 | 11070 |
 
+
+## diag-stats
+
+- **Log:** `play-1796450669.log`
+- **Ventana:** 03:04:36.892 → 03:05:59.478 (1.4 min)
+- **Muestras:** 16 totales; 8 con draws ≥ 500; 8 con `pipe=0`
+- **Notas:** VICTORY_STATS_LOG=1; VICTORY_THIN_THREADS=12; VICTORY_WIDE_THREADS=6
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 21.30 / 1.40 / 18.95 |
+| Draws medios | 5693.38 |
+| prep / thin / idle | 16.60 / 61.04 / 11.84 ms |
+| prep/draw / thin/draw | 2.92 / 10.72 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 21.30 / 19.30 |
+| prep/draw / thin/draw limpio | 1.61 / 1.38 µs |
+| GPU | 0.08 ms |
+| Pipelines | 1787 desde caché del driver, 906 recompiladas por el driver, 1 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3299 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:05:22.965 | 1.40 | 725.20 | 61.90 | 427.60 | 30.00 | 1445 |
+| 03:05:43.823 | 19.30 | 51.80 | 13.40 | 8.30 | 5.50 | 7190 |
+| 03:05:33.494 | 20.00 | 50.10 | 2.90 | 5.30 | 25.80 | 558 |
+| 03:05:49.050 | 20.80 | 48.00 | 11.20 | 9.00 | 7.40 | 6587 |
+| 03:05:59.478 | 21.30 | 47.00 | 10.60 | 8.40 | 7.30 | 6420 |
+
+
+## diag-stats
+
+- **Log:** `play-1796451045.log`
+- **Ventana:** 03:10:58.850 → 03:13:51.030 (2.9 min)
+- **Muestras:** 34 totales; 25 con draws ≥ 500; 25 con `pipe=0`
+- **Notas:** VICTORY_STATS_LOG=1; VICTORY_THIN_THREADS=12; VICTORY_WIDE_THREADS=6
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 25.50 / 20.70 / 24.00 |
+| Draws medios | 5815.72 |
+| prep / thin / idle | 15.04 / 27.38 / 11.69 ms |
+| prep/draw / thin/draw | 2.59 / 4.71 µs |
+| Hitches ≥100 ms | 2 |
+| FPS p50 / p10 limpio | 26.10 / 22.00 |
+| prep/draw / thin/draw limpio | 1.64 / 1.21 µs |
+| GPU | 0.18 ms |
+| Pipelines | 4336 desde caché del driver, 1 recompiladas por el driver, 12 creadas desde caché, **3 frescas** (7.70 s, la más larga 3707.00 ms) |
+| First binds | 3758 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:11:37.210 | 0.90 | 1115.10 | 149.30 | 516.90 | 26.40 | 5555 |
+| 03:13:45.860 | 7.70 | 130.20 | 13.10 | 9.90 | 8.90 | 9271 |
+| 03:12:13.128 | 20.70 | 48.20 | 12.30 | 7.60 | 5.70 | 6103 |
+| 03:13:34.936 | 20.90 | 47.90 | 15.30 | 9.50 | 7.90 | 8639 |
+| 03:13:29.797 | 22.00 | 45.40 | 14.20 | 7.80 | 9.60 | 8354 |
+
+
+## diag-stats
+
+- **Log:** `play-1796451464.log`
+- **Ventana:** 03:17:51.916 → 03:23:27.432 (5.6 min)
+- **Muestras:** 65 totales; 56 con draws ≥ 500; 48 con `pipe=0`
+- **Notas:** VICTORY_STATS_LOG=1; VICTORY_THIN_THREADS=12; VICTORY_WIDE_THREADS=6
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 17.10 / 13.70 / 17.24 |
+| Draws medios | 10258.73 |
+| prep / thin / idle | 21.29 / 28.16 / 11.07 ms |
+| prep/draw / thin/draw | 2.08 / 2.74 µs |
+| Hitches ≥100 ms | 2 |
+| FPS p50 / p10 limpio | 17.40 / 14.00 |
+| prep/draw / thin/draw limpio | 1.69 / 1.32 µs |
+| GPU | 0.02 ms |
+| Pipelines | 4477 desde caché del driver, 4 recompiladas por el driver, 49 creadas desde caché, **17 frescas** (128.30 s, la más larga 15374.00 ms) |
+| First binds | 4477 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:18:36.085 | 0.70 | 1456.80 | 206.30 | 531.60 | 23.70 | 7023 |
+| 03:18:51.963 | 4.00 | 252.80 | 19.30 | 200.10 | 6.60 | 14236 |
+| 03:20:56.589 | 11.80 | 85.10 | 28.50 | 13.20 | 11.70 | 13159 |
+| 03:20:46.387 | 13.60 | 73.30 | 23.10 | 21.90 | 9.40 | 12738 |
+| 03:20:51.482 | 13.70 | 72.80 | 24.00 | 6.20 | 10.40 | 13733 |
+
+
+## miss-reasons
+
+- **Log:** `play-1796453078.log`
+- **Ventana:** 03:44:51.924 → 03:48:59.255 (4.1 min)
+- **Muestras:** 49 totales; 40 con draws ≥ 500; 37 con `pipe=0`
+- **Notas:** VICTORY_STATS_LOG=1; VICTORY_THIN_THREADS=12; VICTORY_WIDE_THREADS=6
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 22.40 / 18.40 / 23.15 |
+| Draws medios | 7279.22 |
+| prep / thin / idle | 13.34 / 7.41 / 11.26 ms |
+| prep/draw / thin/draw | 1.83 / 1.02 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 22.40 / 18.40 |
+| prep/draw / thin/draw limpio | 1.83 / 1.02 µs |
+| GPU | 0.15 ms |
+| Pipelines | 4458 desde caché del driver, 4 recompiladas por el driver, 6 creadas desde caché, **1 frescas** (1.20 s, la más larga 1176.00 ms) |
+| First binds | 4267 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:48:33.594 | 13.10 | 76.50 | 19.20 | 12.80 | 30.20 | 7740 |
+| 03:48:54.178 | 16.60 | 60.10 | 20.50 | 14.00 | 11.40 | 9734 |
+| 03:48:49.058 | 17.50 | 57.10 | 20.20 | 9.30 | 9.70 | 12358 |
+| 03:46:19.878 | 17.70 | 56.60 | 16.50 | 12.70 | 9.30 | 10136 |
+| 03:47:21.316 | 18.40 | 54.20 | 19.70 | 10.50 | 8.60 | 8933 |
+
+
+## ab-base
+
+- **Log:** `play-1796453504.log`
+- **Ventana:** 03:51:51.247 → 03:53:10.081 (1.3 min)
+- **Muestras:** 16 totales; 3 con draws ≥ 500; 2 con `pipe=0`
+- **Notas:** sin overrides
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 22.90 / 26.45 |
+| Draws medios | 4940.50 |
+| prep / thin / idle | 9.90 / 6.15 / 15.30 ms |
+| prep/draw / thin/draw | 2.00 / 1.24 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 30.00 / 22.90 |
+| prep/draw / thin/draw limpio | 2.00 / 1.24 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4315 desde caché del driver, 0 recompiladas por el driver, 3 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3068 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:52:39.457 | 17.60 | 56.70 | 8.10 | 13.60 | 20.70 | 6161 |
+| 03:52:44.516 | 22.90 | 43.70 | 12.20 | 12.20 | 7.80 | 8186 |
+| 03:52:34.250 | 30.00 | 33.30 | 7.60 | 0.10 | 22.80 | 1695 |
+
+
+## ab-base
+
+- **Log:** `play-1796453595.log`
+- **Ventana:** 03:53:23.256 → 03:55:23.904 (2 min)
+- **Muestras:** 24 totales; 15 con draws ≥ 500; 15 con `pipe=0`
+- **Notas:** sin overrides
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 20.10 / 18.10 / 20.45 |
+| Draws medios | 11737.53 |
+| prep / thin / idle | 12.77 / 16.92 / 10.06 ms |
+| prep/draw / thin/draw | 1.09 / 1.44 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 20.10 / 18.10 |
+| prep/draw / thin/draw limpio | 1.09 / 1.44 µs |
+| GPU | 0.21 ms |
+| Pipelines | 4280 desde caché del driver, 0 recompiladas por el driver, 1 creadas desde caché, **1 frescas** (0.20 s, la más larga 239.00 ms) |
+| First binds | 2931 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:54:17.115 | 17.50 | 57.20 | 13.10 | 28.90 | 6.00 | 12411 |
+| 03:54:48.023 | 18.10 | 55.20 | 13.90 | 21.40 | 11.50 | 12313 |
+| 03:54:37.719 | 18.60 | 53.70 | 12.70 | 20.20 | 10.80 | 12387 |
+| 03:54:53.118 | 18.70 | 53.40 | 13.20 | 22.70 | 7.90 | 12333 |
+| 03:55:03.419 | 19.60 | 51.10 | 12.90 | 18.30 | 7.80 | 12381 |
+
+
+## ab-pc
+
+- **Log:** `play-1796453732.log`
+- **Ventana:** 03:55:41.379 → 03:57:53.252 (2.2 min)
+- **Muestras:** 26 totales; 18 con draws ≥ 500; 18 con `pipe=0`
+- **Notas:** VICTORY_LOD_SCALE=0.85; VICTORY_SMALL_CULL=1.35
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 20.80 / 19.70 / 20.80 |
+| Draws medios | 11574.17 |
+| prep / thin / idle | 12.72 / 16.30 / 10.26 ms |
+| prep/draw / thin/draw | 1.10 / 1.41 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 20.80 / 19.70 |
+| prep/draw / thin/draw limpio | 1.10 / 1.41 µs |
+| GPU | 0.21 ms |
+| Pipelines | 4273 desde caché del driver, 0 recompiladas por el driver, 0 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 2986 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:56:30.950 | 13.80 | 72.20 | 11.70 | 27.40 | 9.70 | 11221 |
+| 03:57:01.729 | 19.70 | 50.80 | 12.30 | 16.10 | 8.80 | 11896 |
+| 03:57:37.864 | 19.80 | 50.50 | 16.70 | 16.00 | 9.50 | 12028 |
+| 03:57:22.354 | 20.00 | 50.10 | 13.10 | 15.70 | 11.80 | 11918 |
+| 03:57:27.517 | 20.30 | 49.20 | 14.30 | 16.40 | 10.80 | 12190 |
+
+
+## ab-agresivo
+
+- **Log:** `play-1796453883.log`
+- **Ventana:** 03:58:12.040 → 04:00:36.189 (2.4 min)
+- **Muestras:** 29 totales; 20 con draws ≥ 500; 19 con `pipe=0`
+- **Notas:** VICTORY_LOD_SCALE=0.5; VICTORY_SMALL_CULL=2.5
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 23.30 / 21.90 / 23.74 |
+| Draws medios | 9241.42 |
+| prep / thin / idle | 10.92 / 10.31 / 12.74 ms |
+| prep/draw / thin/draw | 1.18 / 1.12 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 23.30 / 21.90 |
+| prep/draw / thin/draw limpio | 1.18 / 1.12 µs |
+| GPU | 0.47 ms |
+| Pipelines | 4300 desde caché del driver, 0 recompiladas por el driver, 4 creadas desde caché, **2 frescas** (2.60 s, la más larga 1690.00 ms) |
+| First binds | 2990 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 03:59:55.284 | 20.80 | 48.00 | 12.80 | 12.80 | 11.40 | 10529 |
+| 03:59:29.571 | 21.90 | 45.60 | 11.70 | 13.30 | 12.40 | 10593 |
+| 03:59:34.653 | 22.00 | 45.50 | 12.00 | 12.20 | 10.90 | 10046 |
+| 04:00:36.189 | 22.00 | 45.50 | 11.60 | 10.80 | 16.20 | 9885 |
+| 03:59:09.175 | 22.60 | 44.30 | 11.00 | 16.00 | 9.00 | 9999 |
+
+
+## ab-calidad
+
+- **Log:** `play-1796454280.log`
+- **Ventana:** 04:04:48.235 → 04:07:10.638 (2.4 min)
+- **Muestras:** 28 totales; 18 con draws ≥ 500; 18 con `pipe=0`
+- **Notas:** VICTORY_TITLE_QUALITY=treeQuality=0,decalQuality=0,particleQuality=0,localShadowQuality=1,directionalShadowQuality=1
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 23.20 / 22.00 / 23.41 |
+| Draws medios | 8995.22 |
+| prep / thin / idle | 10.81 / 9.88 / 14.23 ms |
+| prep/draw / thin/draw | 1.20 / 1.10 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 23.20 / 22.00 |
+| prep/draw / thin/draw limpio | 1.20 / 1.10 µs |
+| GPU | 0.39 ms |
+| Pipelines | 4264 desde caché del driver, 0 recompiladas por el driver, 0 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 2928 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 04:05:48.893 | 21.30 | 47.00 | 10.90 | 17.70 | 9.90 | 9259 |
+| 04:06:29.813 | 22.00 | 45.50 | 10.80 | 11.00 | 13.20 | 9219 |
+| 04:06:55.378 | 22.20 | 45.10 | 12.80 | 12.60 | 13.70 | 9590 |
+| 04:06:50.257 | 22.40 | 44.60 | 11.00 | 11.20 | 11.10 | 9679 |
+| 04:05:53.975 | 22.60 | 44.30 | 9.40 | 12.40 | 14.30 | 9453 |
+

@@ -5,7 +5,9 @@
 #   extra="VICTORY_THIN_SPLIT=1; VICTORY_PLANE_NOW=0".
 param(
     [int]$GamePid = 0,
-    [int]$WaitMinutes = 45
+    [int]$WaitMinutes = 45,
+    # Remake them all again (after the driver's cache lost pipelines).
+    [switch]$Again
 )
 
 $ErrorActionPreference = 'Continue'
@@ -134,9 +136,10 @@ $env:VICTORY_GAME_DIR = $gameDir
 $env:VICTORY_DLSS = '0'
 $env:VICTORY_DLSS_FRAMEGEN = '0'
 
-Say "starting: victory warm --used --progress"
+$extra = @(); if ($Again) { $extra += '--again' }
+Say "starting: victory warm --used --progress $extra"
 $start = Get-Date
-& $exe warm --used --progress *>> $log
+& $exe warm --used --progress @extra *>> $log
 $code = $LASTEXITCODE
 $elapsed = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
 Say "warm exited code=$code after ${elapsed}m"
