@@ -16,6 +16,9 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | Draws medios | 5666.34 |
 | prep / thin / idle | 10.74 / 7.91 / 19.70 ms |
 | prep/draw / thin/draw | 1.90 / 1.40 µs |
+| Hitches ≥100 ms | 8 |
+| FPS p50 / p10 limpio | 25.70 / 19.40 |
+| prep/draw / thin/draw limpio | 1.75 / 1.03 µs |
 | GPU | 0.34 ms |
 | Pipelines | 4245 desde caché del driver, 2 recompiladas por el driver, 680 creadas desde caché, **352 frescas** (1134.50 s, la más larga 36129.00 ms) |
 | First binds | 7167 |
@@ -44,6 +47,9 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | Draws medios | 7435.72 |
 | prep / thin / idle | 14.10 / 17.38 / 10.45 ms |
 | prep/draw / thin/draw | 1.90 / 2.34 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 21.70 / 18.20 |
+| prep/draw / thin/draw limpio | 1.67 / 1.58 µs |
 | GPU | 0.14 ms |
 | Pipelines | 4610 desde caché del driver, 2 recompiladas por el driver, 40 creadas desde caché, **41 frescas** (185.20 s, la más larga 16146.00 ms) |
 | First binds | 4988 |
@@ -72,6 +78,9 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | Draws medios | 8595.12 |
 | prep / thin / idle | 14.55 / 11.69 / 8.19 ms |
 | prep/draw / thin/draw | 1.69 / 1.36 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 20.50 / 17.50 |
+| prep/draw / thin/draw limpio | 1.69 / 1.36 µs |
 | GPU | 0.14 ms |
 | Pipelines | 4206 desde caché del driver, 1 recompiladas por el driver, 26 creadas desde caché, **10 frescas** (11.30 s, la más larga 4729.00 ms) |
 | First binds | 4169 |
@@ -100,6 +109,9 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | Draws medios | 7683.80 |
 | prep / thin / idle | 16.40 / 13.68 / 10.02 ms |
 | prep/draw / thin/draw | 2.13 / 1.78 µs |
+| Hitches ≥100 ms | 2 |
+| FPS p50 / p10 limpio | 20.40 / 16.70 |
+| prep/draw / thin/draw limpio | 1.81 / 1.57 µs |
 | GPU | 0.23 ms |
 | Pipelines | 4343 desde caché del driver, 6 recompiladas por el driver, 39 creadas desde caché, **54 frescas** (222.40 s, la más larga 18132.00 ms) |
 | First binds | 5024 |
@@ -128,6 +140,9 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | Draws medios | 8150.12 |
 | prep / thin / idle | 14.11 / 15.44 / 11.55 ms |
 | prep/draw / thin/draw | 1.73 / 1.89 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 19.00 / 15.90 |
+| prep/draw / thin/draw limpio | 1.63 / 1.57 µs |
 | GPU | 0.00 ms |
 | Pipelines | 4301 desde caché del driver, 8 recompiladas por el driver, 0 creadas desde caché, **4 frescas** (6.30 s, la más larga 4403.00 ms) |
 | First binds | 4081 |
@@ -141,4 +156,35 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 02:06:19.150 | 15.30 | 65.30 | 15.80 | 12.50 | 17.70 | 8938 |
 | 02:06:50.316 | 15.90 | 63.00 | 19.10 | 15.20 | 12.90 | 9125 |
 | 02:07:21.577 | 16.50 | 60.50 | 13.90 | 20.70 | 9.90 | 8965 |
+
+
+## mirrorcache
+
+- **Log:** `play-1796448733.log`
+- **Ventana:** 02:32:20.246 → 02:39:04.608 (6.7 min)
+- **Muestras:** 79 totales; 45 con draws ≥ 500; 43 con `pipe=0`
+- **Notas:** fix e6c8218; 1 hitch de 743 ms en transición (2.356 first binds + 64 shaders + 2 Bink + streaming); 8 pipelines frescas
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 22.20 / 18.70 / 22.07 |
+| Draws medios | 7480.12 |
+| prep / thin / idle | 13.31 / 18.68 / 11.58 ms |
+| prep/draw / thin/draw | 1.78 / 2.50 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 22.50 / 19.00 |
+| prep/draw / thin/draw limpio | 1.50 / 1.55 µs |
+| GPU | 0.20 ms |
+| Pipelines | 4345 desde caché del driver, 7 recompiladas por el driver, 12 creadas desde caché, **8 frescas** (22.90 s, la más larga 6708.00 ms) |
+| First binds | 4177 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 02:33:41.251 | 1.30 | 743.30 | 96.40 | 309.00 | 29.10 | 3856 |
+| 02:36:15.382 | 15.70 | 63.80 | 16.60 | 21.10 | 16.50 | 11185 |
+| 02:36:10.143 | 16.40 | 61.10 | 14.60 | 15.30 | 8.80 | 7344 |
+| 02:36:41.137 | 17.50 | 57.20 | 19.10 | 11.70 | 12.50 | 8671 |
+| 02:36:20.508 | 17.90 | 55.80 | 16.30 | 15.30 | 11.20 | 11070 |
 

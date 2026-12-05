@@ -68,6 +68,17 @@ $gpu = Mean $warm.gpu
 $prepPerDraw = if ($draws -gt 0) { $prep * 1000.0 / $draws } else { 0 }
 $thinPerDraw = if ($draws -gt 0) { $thin * 1000.0 / $draws } else { 0 }
 
+# Frames >= 100 ms are lagazos (loading/transition spikes). Keep a clean view
+# so one 743 ms transition does not hide the steady-state cost.
+$hitches = @($game | Where-Object { $_.ms -ge 100 })
+$clean = @($warm | Where-Object { $_.ms -lt 100 })
+if ($clean.Count -eq 0) { $clean = $warm }
+$cleanDraws = Mean $clean.draws
+$cleanPrep = Mean $clean.prep
+$cleanThin = Mean $clean.thin
+$cleanPrepPerDraw = if ($cleanDraws -gt 0) { $cleanPrep * 1000.0 / $cleanDraws } else { 0 }
+$cleanThinPerDraw = if ($cleanDraws -gt 0) { $cleanThin * 1000.0 / $cleanDraws } else { 0 }
+
 $binds = @(Select-String -Path $logPath -Pattern 'first bind pipeline').Count
 
 # Last pipeline summary of the run.
@@ -93,7 +104,7 @@ if ($pipeLine) {
 # --- CSV -------------------------------------------------------------------
 $dir = Split-Path $Csv -Parent
 if ($dir) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-$header = 'label,log,start,end,minutes,samples,gameplay,warm,fps_p50,fps_p10,fps_mean,draws_mean,prep_ms,thin_ms,idle_ms,gpu_ms,prep_us_per_draw,thin_us_per_draw,fresh_compiles,fresh_seconds,fresh_longest_ms,first_binds,notes'
+$header = 'label,log,start,end,minutes,samples,gameplay,warm,fps_p50,fps_p10,fps_mean,draws_mean,prep_ms,thin_ms,idle_ms,gpu_ms,prep_us_per_draw,thin_us_per_draw,fresh_compiles,fresh_seconds,fresh_longest_ms,first_binds,hitches_100ms,fps_p50_clean,fps_p10_clean,draws_clean,prep_us_per_draw_clean,thin_us_per_draw_clean,notes'
 $fields = @(
     $Label,
     (Split-Path $logPath -Leaf),
@@ -117,6 +128,12 @@ $fields = @(
     (F2 $freshSeconds),
     (F2 $freshLongest),
     $binds,
+    $hitches.Count,
+    (F2 (Pct $clean.fps 0.5)),
+    (F2 (Pct $clean.fps 0.1)),
+    (F2 $cleanDraws),
+    (F2 $cleanPrepPerDraw),
+    (F2 $cleanThinPerDraw),
     $Notes
 )
 # Quote every field so notes with commas stay in one column.
@@ -145,6 +162,9 @@ $md += "| FPS p50 / p10 / medio | $(F2 (Pct $warm.fps 0.5)) / $(F2 (Pct $warm.fp
 $md += "| Draws medios | $(F2 $draws) |"
 $md += "| prep / thin / idle | $(F2 $prep) / $(F2 $thin) / $(F2 $idle) ms |"
 $md += "| prep/draw / thin/draw | $(F2 $prepPerDraw) / $(F2 $thinPerDraw) µs |"
+$md += "| Hitches ≥100 ms | $($hitches.Count) |"
+$md += "| FPS p50 / p10 limpio | $(F2 (Pct $clean.fps 0.5)) / $(F2 (Pct $clean.fps 0.1)) |"
+$md += "| prep/draw / thin/draw limpio | $(F2 $cleanPrepPerDraw) / $(F2 $cleanThinPerDraw) µs |"
 $md += "| GPU | $(F2 $gpu) ms |"
 $md += "| Pipelines | $loaded desde caché del driver, $recompiled recompiladas por el driver, $driverMade creadas desde caché, **$fresh frescas** ($(F2 $freshSeconds) s, la más larga $(F2 $freshLongest) ms) |"
 $md += "| First binds | $binds |"
@@ -159,4 +179,4 @@ $game | Sort-Object fps | Select-Object -First 5 | ForEach-Object {
 $md += ""
 Add-Content -Path $Markdown -Value ($md -join "`n") -Encoding UTF8
 
-Write-Host "Registrado $Label ($(Split-Path $logPath -Leaf)): p50=$(F2 (Pct $warm.fps 0.5)) fps, draws=$(F2 $draws), prep/draw=$(F2 $prepPerDraw)us, thin/draw=$(F2 $thinPerDraw)us, fresh=$fresh"
+Write-Host "Registrado $Label ($(Split-Path $logPath -Leaf)): p50=$(F2 (Pct $warm.fps 0.5)) fps, draws=$(F2 $draws), prep/draw=$(F2 $prepPerDraw)us, thin/draw=$(F2 $thinPerDraw)us, fresh=$fresh, hitches=$($hitches.Count), limpio p50=$(F2 (Pct $clean.fps 0.5)) pre/draw=$(F2 $cleanPrepPerDraw)us thin/draw=$(F2 $cleanThinPerDraw)us"

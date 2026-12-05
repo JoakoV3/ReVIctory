@@ -154,6 +154,7 @@ extra=VICTORY_THIN_SPLIT=1; VICTORY_PLANE_NOW=0
 | `play-1796440836.log` | main + PR52, caché caliente | p50 **24,2 fps**, draws 5.903, `prep` 1,94 µs/draw, `thin` 1,38 µs/draw |
 | `play-1796445046.log` | primer run build integrado, caché de pipelines FRÍA | p50 21,3 fps; 4.988 first binds; ventanas sin compilar: **24,9 fps**, `thin` 1,43 µs/draw; pico malo 1,1 fps / 414 ms thin al entrar al mundo |
 | `play-1796445919.log` | segundo run, warm aplicado, 5,4 min | p50 20 fps, draws 8.574, `prep` 1,71 µs/draw, `thin` 1,41 µs/draw; 4.206 pipelines desde caché del driver, 10 compiladas frescas (una de 4,7 s) |
+| `play-1796448733.log` | fix `e6c8218`, 7 min | p50 22,2 (22,5 limpio), `prep` 1,50 µs/draw, `thin` 1,55 µs/draw limpio; 1 hitch de 743 ms en transición, 8 pipelines frescas |
 
 ### Conclusión clave
 
@@ -161,6 +162,7 @@ extra=VICTORY_THIN_SPLIT=1; VICTORY_PLANE_NOW=0
 - El primer run tras recompilar paga **recompilación de ~5.000 pipelines** porque cambia la huella de caché. Se resolvió con warm.
 - `VICTORY_THIN_ORDER` **no** está costando: en ventanas sin compilaciones el rendimiento es igual/mejor.
 - El muro real sigue siendo CPU en zonas densas: 16–21 fps a 10k+ draws.
+- **Los lagazos que quedan son transiciones/carga**, no el coste estable: el pico de 743 ms tuvo 2.356 first binds, 64 shaders, 2 Bink movies y streaming en los 5 s previos. Los otros (~60 ms) coincidieron con ráfagas de streaming. `WARM ALL`/warm tras visitar esas zonas y el tuning de DirectStorage son la palanca, no `MirrorCache`.
 
 ### Warm de pipelines
 
@@ -231,6 +233,12 @@ En `C:\Games\ReVIctory-Src`:
   ```
   Avisa si hay pipelines frescas o draws distintos que invaliden la comparación.
 
+- **`tools/hitch-report.ps1`** — lista los lagazos (frames ≥100 ms) y los
+  correlaciona con first binds, shaders, Bink, streaming y VRAM:
+  ```powershell
+  .\tools\hitch-report.ps1 -Log "$env:LOCALAPPDATA\revictory\logs\play-XXXX.log"
+  ```
+
 ---
 
 ## 8. Estado actual y pruebas pendientes
@@ -245,7 +253,12 @@ En `C:\Games\ReVIctory-Src`:
   p50 19,0 vs 20,5 y `thin/draw` 1,89 vs 1,36 en la corrida anterior.
 - **Warm** tras `split8`: 168 pipelines (166 desde caché del driver, 2 compiladas).
 - **Arreglo `MirrorCache`/`ListViews`** commiteado (`e6c8218`) y release
-  recompilado (02:24:39). Todavía no hay corrida con este build.
+  recompilado (02:24:39).
+- **Prueba `mirrorcache`** (`play-1796448733.log`, 7 min) con el fix:
+  p50 22,2 (22,5 limpio), `prep/draw` 1,50 µs, `thin/draw` 1,55 µs limpio,
+  8 pipelines frescas. **1 lagazo de 743 ms** en una transición (2.356 first
+  binds, 64 shaders, 2 Bink, streaming) y 2 de ~60 ms por streaming. No es el
+  reset de `MirrorCache`; los lagazos restantes son de carga.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -253,8 +266,9 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. Corrida con el fix de `MirrorCache` (`e6c8218`) para ver si bajan los picos
-   de `thin` (comparar `pipe=0` contra `integracion-warm`).
+1. `WARM ALL` (o `WARM USED` tras visitar la transición) y repetir la ruta
+   para ver si baja el lagazo de 743 ms. Probar también tuning de
+   DirectStorage (`_WORKERS`, `_PRIORITY`, `VICTORY_TITLE_TEX_JOB_CAPS`).
 2. `VICTORY_THIN_ORDER=0`.
 3. `VICTORY_THIN_THREADS=12` + `VICTORY_WIDE_THREADS=6` (`threads=max`).
 4. LOD/cull más decidido o A/B controlado (`LOD_SCALE=0.85`,

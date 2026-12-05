@@ -15,6 +15,8 @@ sin depender del historial del chat.
   un `play-*.log`.
 - `tools/compare-runs.ps1` — compara dos corridas del diario y avisa si hay
   compilaciones frescas o draws distintos que invaliden la comparación.
+- `tools/hitch-report.ps1` — lista los lagazos (frames ≥100 ms) y los
+  correlaciona con first binds, shaders, Bink, streaming y VRAM.
 
 ## Cómo registrar una corrida
 
@@ -46,6 +48,9 @@ sobrescribe corridas anteriores.
   compilaciones frescas no sirven para comparar FPS: el coste de compilar
   contamina `prep`/`thin`. El script separa `warm` (pipe=0) de `gameplay`
   (draws ≥ 500).
+- **hitch**: frame de gameplay con `ms ≥ 100` (lagazo de carga/transición).
+- **limpio**: frames `pipe=0` con `ms < 100`. Es la comparación de rendimiento
+  estable; un solo hitch de 743 ms no debe arrastrar la media.
 
 ## Protocolo de comparación
 
@@ -59,13 +64,16 @@ sobrescribe corridas anteriores.
 
 ## Resumen de las corridas registradas
 
-| Corrida | Contexto | FPS p50 | Draws | prep/draw | thin/draw | Frescas |
-|---|---|---:|---:|---:|---:|---:|
-| base-preintegracion | main + PR52, build previo | 25,20 | 5.666 | 1,90 µs | 1,40 µs | 352 |
-| integracion-fria | build integrado, caché fría | 21,70 | 7.436 | 1,90 µs | 2,34 µs | 41 |
-| integracion-warm | build integrado, warm | 20,50 | 8.595 | 1,69 µs | 1,36 µs | 10 |
-| split8 | `THIN_SPLIT_PARTS=8` | 20,00 | 7.684 | 2,13 µs | 1,78 µs | 54 |
-| lodcull | `LOD_SCALE=0.9`, `SMALL_CULL=1.15` | 19,00 | 8.150 | 1,73 µs | 1,89 µs | 4 |
+| Corrida | Contexto | FPS p50 | FPS p50 limpio | Draws | prep/draw limpio | thin/draw limpio | Frescas | Hitches |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| base-preintegracion | main + PR52, build previo | 25,20 | 25,70 | 5.666 | 1,75 µs | 1,03 µs | 352 | 8 |
+| integracion-fria | build integrado, caché fría | 21,70 | 21,70 | 7.436 | 1,67 µs | 1,58 µs | 41 | 1 |
+| integracion-warm | build integrado, warm | 20,50 | 20,50 | 8.595 | 1,69 µs | 1,36 µs | 10 | 0 |
+| split8 | `THIN_SPLIT_PARTS=8` | 20,00 | 20,40 | 7.684 | 1,81 µs | 1,57 µs | 54 | 2 |
+| lodcull | `LOD_SCALE=0.9`, `SMALL_CULL=1.15` | 19,00 | 19,00 | 8.150 | 1,63 µs | 1,57 µs | 4 | 1 |
+| mirrorcache | fix `e6c8218` | 22,20 | 22,50 | 7.480 | 1,50 µs | 1,55 µs | 8 | 1 |
+
+"Limpio" = frames con `pipe=0` y `ms < 100`. "Hitches" = frames de gameplay con `ms ≥ 100`.
 
 ## Conclusiones
 
@@ -82,17 +90,27 @@ sobrescribe corridas anteriores.
    rutas distintas. Para decidir hay que repetir la misma ruta con la caché
    caliente.
 5. **El arreglo de `MirrorCache` es correcto pero pequeño** (~1% del proceso,
-   sobre todo picos). El objetivo grande sigue siendo `State::tables`
-   (~22% del proceso, ~75% del tiempo de los hilos thin).
+   sobre todo picos). La corrida `mirrorcache` dio p50 22,2 (22,5 limpio),
+   `prep/draw` 1,50 µs y `thin/draw` 1,55 µs, sin regresión. El objetivo
+   grande sigue siendo `State::tables` (~22% del proceso, ~75% del tiempo de
+   los hilos thin).
+6. **Los lagazos que quedan son transiciones/carga, no el coste estable.**
+   El pico de 743 ms de `mirrorcache` tuvo 2.356 first binds, 64 shaders,
+   2 Bink movies y streaming en los 5 s previos. Los otros dos picos (~60 ms)
+   coincidieron con ráfagas de streaming (dstorage con requests de hasta
+   ~265 ms). `WARM ALL`/warm tras visitar esas zonas y el tuning de
+   DirectStorage son las palancas para eso, no `MirrorCache`.
 
 ## Próximas pruebas
 
+- `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
+  misma ruta para ver si el lagazo de 743 ms baja.
+- Tuning de streaming: `VICTORY_DSTORAGE_WORKERS`, `_PRIORITY`,
+  `VICTORY_TITLE_TEX_JOB_CAPS`, staging, para los picos de ~60 ms.
 - `VICTORY_THIN_ORDER=0` con caché caliente y misma ruta.
 - `VICTORY_THIN_THREADS=12` + `VICTORY_WIDE_THREADS=6` (`threads=max`).
 - LOD/cull más decidido o A/B controlado (`LOD_SCALE=0.85`,
   `SMALL_CULL=1.35`), midiendo pop-in.
-- Corrida con el fix de `MirrorCache` (`e6c8218`) para ver si bajan los picos
-  de `thin`; comparar `reserve_rehash` en un perfil nuevo.
 - `VICTORY_STATS_LOG=1` en una corrida corta para desglosar `prep`.
 - Después: optimizar `State::tables`/`mirror_inner` (batch de descriptores,
   memoizar `readable`, reducir trabajo por entrada).

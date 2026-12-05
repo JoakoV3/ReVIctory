@@ -109,6 +109,24 @@ cambio de grabación.
 4. Opcional: repetir el perfil ETW y comprobar que
    `RawTable::reserve_rehash` del `HashMap` de `MirrorCache` desaparece.
 
+## Resultado en juego (2026-12-05 02:32, 7 min)
+
+Corrida `mirrorcache` con `e6c8218`, caché de pipelines caliente:
+
+- FPS p50 22,2 (22,5 en frames limpios), p10 17,9.
+- `prep/draw` 1,50 µs y `thin/draw` 1,55 µs en frames limpios (sin hitches).
+- 8 pipelines frescas (22,9 s en total, la más larga 6,7 s).
+- **1 hitch ≥100 ms**: 743 ms a las 02:33:41, con 2.356 first binds, 64
+  shaders, 2 Bink movies y streaming en los 5 s previos. No es el reset de
+  `MirrorCache`; es una transición/carga.
+- 2 hitches de ~60 ms a las 02:36:10/15, con ráfagas de streaming
+  (`longest_request` 237–265 ms).
+
+Conclusión: no hay regresión y el coste estable mejoró un poco, pero **los
+lagazos que quedan son de carga/transición**. El siguiente paso es `WARM ALL`
+(o warm tras visitar esas zonas) y tuning de DirectStorage, no tocar más
+`MirrorCache`.
+
 ## Próximos pasos
 
 - Si el `drain` en el hilo thin se nota (la caché se llena cada ~14 frames con
