@@ -156,7 +156,10 @@ de la tabla de arriba.
    2.5 dio +16% FPS y −37% de `thin`.
 9. **VBS/HVCI apagado no movió los FPS**: p50 23,2–23,4 vs 23,3 de
    `ab-agresivo`, con el mismo `prep/draw`/`thin/draw`. No compensa el costo
-   de seguridad; recomendado revertir con `tools\vbs-on.ps1`.
+   de seguridad; revertido.
+10. **Capar la prioridad de los hilos del título empeora**: `prio0` 21,5 fps
+    y `prio1` 22,0 a ~9k draws vs **23,3 sin cap**. Los hilos del título
+    necesitan su prioridad; `VICTORY_TITLE_PRIORITY_MAX` queda default off.
 
 ## Próximas pruebas
 
@@ -164,9 +167,8 @@ de la tabla de arriba.
   de `ab-agresivo`, **sin ganancia**. Revertido con `tools\vbs-on.ps1`;
   **falta reiniciar** para que vuelva a estar activo. Detalle en
   [`vbs-off.md`](vbs-off.md).
-- **`VICTORY_TITLE_PRIORITY_MAX=0`** (y `=1`): implementado; capa la prioridad
-  de los hilos del título. En Darner midió −4 ms/frame y p99 −5 ms en un
-  7500X3D. Es la primera a probar.
+- ~~`VICTORY_TITLE_PRIORITY_MAX=0/1`~~: probado quieto; peor que sin cap
+  (21,5 / 22,0 vs 23,3 fps). No adoptar.
 - **`VICTORY_GPU_RO_SKIP=1`**: implementado como override en AMD; validar
   visualmente. En NVIDIA dio +16% en un caso; en AMD no está medido.
 - `VICTORY_CARD_STEPS=2` (y `=1` si hay artefactos).

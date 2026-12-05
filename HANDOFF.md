@@ -279,8 +279,9 @@ En `C:\Games\ReVIctory-Src`:
 - **Nuevos switches implementados**:
   `VICTORY_TITLE_PRIORITY_MAX` (`crates/victory-hle/src/modules/kernel.rs`) y
   el override `VICTORY_GPU_RO_SKIP=1` en AMD
-  (`crates/victory-gpu/src/shadow.rs`). Release recompilado con ambos; falta
-  medirlos.
+  (`crates/victory-gpu/src/shadow.rs`). El cap de prioridad se probó en zona
+  densa y **empeora** (`prio0` 21,5 y `prio1` 22,0 vs 23,3 sin cap); queda
+  default off. `GPU_RO_SKIP` sigue pendiente de medir.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -288,18 +289,16 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. **Reiniciar** para restaurar VBS/HVCI (`vbs-status.ps1` debe dar 2/True).
-2. **`VICTORY_TITLE_PRIORITY_MAX=0`** (y `=1`): la palanca más prometedora
-   según Darner (−4 ms/frame en un 7500X3D).
-3. **`VICTORY_GPU_RO_SKIP=1`** en AMD: validar visualmente.
-4. **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos),
+1. **`VICTORY_GPU_RO_SKIP=1`** en AMD: validar visualmente y comparar con
+   `ab-agresivo` (23,3 fps).
+2. **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos),
    `VICTORY_TEXTURE_STAGE_MS=24`, `VICTORY_CARD_BUFFERS_MIN_KB=64`,
    `VICTORY_LANE_CORE=1`.
-5. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
-6. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
+3. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
+4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
    el harness ya pone); `VICTORY_VEHICLE_LOD_BIAS=1.5`.
-7. LOD/cull más decidido (`LOD_SCALE=0.45`, `SMALL_CULL=2.8`), midiendo pop-in.
-8. Código: `TAKE_BLOCKS`, `VIEW_SHAPES`+`FxHasher`, `SHARED_TABLES`,
+5. LOD/cull más decidido (`LOD_SCALE=0.45`, `SMALL_CULL=2.8`), midiendo pop-in.
+6. Código: `TAKE_BLOCKS`, `VIEW_SHAPES`+`FxHasher`, `SHARED_TABLES`,
    `PLACED_FILLS`/`DUE_INDEX` para hitches; después `State::tables`/`mirror_inner`.
 
 ### Criterio de comparación
