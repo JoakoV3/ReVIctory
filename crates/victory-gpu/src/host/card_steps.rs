@@ -1,13 +1,14 @@
 //! Steps of a submission that read title memory flights in the air may
 //! still write, done on the card in the flights' order instead of on the
-//! CPU after a wait for them (`VICTORY_CARD_STEPS`, see [`stage`]).
+//! CPU after a wait for them (on with `VICTORY_RELAY`, see [`stage`]).
 
 use std::sync::Arc;
 
 use super::*;
 use crate::shadow::Shadow;
 
-/// The stage (`VICTORY_CARD_STEPS`; off by default): `1` constant buffers
+/// The stage (on with `VICTORY_RELAY`, which sets it to `2`; `0` otherwise):
+/// `1` constant buffers
 /// of descriptor tables (`Step::Fill` with a slot of its own), `2` the
 /// title's buffer copies (`Step::Copy`) too, with the steps of the same
 /// submission that depend on them. Only with the relay's second stage

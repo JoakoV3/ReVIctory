@@ -163,6 +163,11 @@ de la tabla de arriba.
 11. **`VICTORY_GPU_RO_SKIP=1` no hizo nada en la escena medida**: notó los
     rangos GPU-read-only pero **0 escrituras recortadas**; p50 23,7 vs 23,3
     (ruido/ruta). Queda default off; no hay evidencia para adoptarlo.
+12. **`VICTORY_CARD_STEPS` es un switch muerto**: no se lee en ningún lado
+    (`stage()` se decide con `VICTORY_RELAY`, que ya está **on por default**).
+    `cardsteps-dense` = 23,2 fps y `prep/draw` 1,18 igual que `ab-agresivo`;
+    no midió nada nuevo. Sirve como calibración de ruido: p50 varía ~0,1–0,4.
+    Los "card steps" ya estaban activos en todas las corridas anteriores.
 
 ## Próximas pruebas
 
@@ -174,7 +179,8 @@ de la tabla de arriba.
   (21,5 / 22,0 vs 23,3 fps). No adoptar.
 - ~~`VICTORY_GPU_RO_SKIP=1`~~: probado; **0 escrituras recortadas** en la
   escena densa y sin ganancia. Queda default off.
-- **`VICTORY_CARD_STEPS=2`** (y `=1` si hay artefactos).
+- ~~`VICTORY_CARD_STEPS=2`~~: switch muerto; `stage()` depende de
+  `VICTORY_RELAY` (on por default). Ya estaba activo; no probar más.
 - `VICTORY_TEXTURE_STAGE_MS=24` para los hitches de streaming.
 - `VICTORY_CARD_BUFFERS_MIN_KB=64`; después `VICTORY_CARD_ALL=1` por separado.
 - `VICTORY_LANE_CORE=1`.
