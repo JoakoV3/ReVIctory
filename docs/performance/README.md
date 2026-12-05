@@ -196,6 +196,11 @@ de la tabla de arriba.
 
 ## Próximas pruebas
 
+- **Merge de `origin/main` hecho el 2026-12-05** (23 commits): fugas VRAM/RAM,
+  timestamp profiler, revert de `thin`, overlays nuevos. Se adoptó el
+  launcher/overlay/UI de upstream (se perdió KeyHint/pad/i18n, cosmético).
+  El traductor cambió a `fp=957a3c72932a0eea`: **re-warm obligatorio**
+  (`victory.exe warm --used`) antes de volver a medir.
 - **VBS/HVCI**: medido (`vbs-off` y `vbs-off-focus`): p50 23,2–23,4 vs 23,3
   de `ab-agresivo`, **sin ganancia**. Revertido con `tools\vbs-on.ps1`;
   **falta reiniciar** para que vuelva a estar activo. Detalle en

@@ -302,6 +302,12 @@ En `C:\Games\ReVIctory-Src`:
 - **LOD/cull 0,45/2,8 adoptado** (default en `test-run.ps1` y `launcher.txt`):
   `lodagr-dense` en 4-6k dio 30,0 constantes (p10 30,0, thin 0,9 ms, idle
   21,5 ms), sin pop-in. En 10k+ sigue ~21 fps.
+- **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
+  VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
+  (velocímetro/phone/free-cam). Se tomó de upstream el subsistema
+  launcher/overlay/UI; se perdió KeyHint/pad/i18n (cosmético). El traductor
+  cambió (`fp=957a3c72932a0eea`), así que **hay que re-warm**
+  (`victory.exe warm --used`) antes de medir.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
