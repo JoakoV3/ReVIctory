@@ -294,6 +294,9 @@ En `C:\Games\ReVIctory-Src`:
   `launcher.txt`): `cardmin-dense` (quieto 11 min, 105 frames) p50 26,0,
   p10 22,7, 0 hitches; +1,3 fps en buckets emparejados. Costo: `readback`
   ~2 ms/frame; revisar si molesta.
+- **`VICTORY_CARD_ALL=1` adoptado** (default en `test-run.ps1` y
+  `launcher.txt`): `cardall-dense` +1,4 fps en 4-6k (29,9 vs 28,5) y +0,4 en
+  10k+; `thin` cae a la mitad; p10 23,2. VRAM máx 7.270 MB, sin artefactos.
 
 Todas las corridas están en
 [`docs/performance/runs.md`](docs/performance/runs.md) y
@@ -301,7 +304,7 @@ Todas las corridas están en
 
 ### Pendientes (una variable por vez)
 
-1. `VICTORY_CARD_ALL=1` (separado del min KB), `VICTORY_LANE_CORE=1`.
+1. `VICTORY_LANE_CORE=1` (reserva núcleos al lane; CPU ya saturado).
 2. `WARM ALL`/`WARM USED` tras visitar la transición; tuning de DirectStorage.
 4. `VICTORY_THIN_ORDER=0`; `VICTORY_JOIN_LISTS=96` (con `JOIN_PARTS>=2`, que
    el harness ya pone); `VICTORY_VEHICLE_LOD_BIAS=1.5`.

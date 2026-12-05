@@ -806,3 +806,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 12:37:41.128 | 21.60 | 46.30 | 12.60 | 16.50 | 9.90 | 10352 |
 | 12:41:40.842 | 21.90 | 45.60 | 12.70 | 16.20 | 9.70 | 10307 |
 
+
+## cardall-dense
+
+- **Log:** `play-1796485421.log`
+- **Ventana:** 12:43:49.206 → 12:46:59.937 (3.2 min)
+- **Muestras:** 38 totales; 31 con draws ≥ 500; 31 con `pipe=0`
+- **Notas:** VICTORY_CARD_ALL=1
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 29.60 / 23.20 / 27.15 |
+| Draws medios | 6397.94 |
+| prep / thin / idle | 9.70 / 10.00 / 13.62 ms |
+| prep/draw / thin/draw | 1.52 / 1.56 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 29.70 / 23.30 |
+| prep/draw / thin/draw limpio | 1.40 / 0.97 µs |
+| GPU | 0.20 ms |
+| Pipelines | 4342 desde caché del driver, 0 recompiladas por el driver, 0 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3050 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 12:44:26.668 | 3.90 | 254.10 | 24.80 | 118.50 | 25.50 | 1351 |
+| 12:44:36.890 | 19.70 | 50.80 | 5.50 | 3.90 | 26.70 | 1532 |
+| 12:44:31.788 | 20.20 | 49.60 | 13.90 | 16.60 | 6.80 | 11777 |
+| 12:45:58.692 | 23.20 | 43.00 | 10.70 | 14.60 | 7.80 | 10380 |
+| 12:46:59.937 | 23.30 | 42.90 | 12.10 | 13.00 | 10.10 | 10342 |
+

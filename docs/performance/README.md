@@ -180,6 +180,11 @@ de la tabla de arriba.
     8-10k: 24,8 interpolado vs ~23,5). Costo conocido: `readback` sube a
     ~2 ms/frame (vs ~0,3). Aun así el frame neto es más rápido y el p10
     mejora; revisar el readback si en otra escena molesta.
+15. **`VICTORY_CARD_ALL=1` se adopta**: todos los buffers del título con copia
+    de dos lados en VRAM, sin importar tamaño. `cardall-dense` p50 29,6
+    (6.398 draws). En buckets emparejados gana +1,4 fps en 4-6k (29,9 vs
+    28,5) y +0,4 en 10k+ (23,3 vs 22,9); `thin` cae a la mitad (3,9 vs
+    7,7 ms en 4-6k) y el p10 sube a 23,2. VRAM máx 7.270 MB, sin artefactos.
 
 ## Próximas pruebas
 

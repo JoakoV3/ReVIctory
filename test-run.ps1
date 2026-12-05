@@ -81,6 +81,9 @@ $env:VICTORY_JOIN_BARRIERS_MORE = '1'
 $env:VICTORY_JOIN_CLAMP_BARRIERS = '1'
 $env:VICTORY_TARGET_BARRIERS = '1'
 $env:VICTORY_CARD_BUFFERS_MIN_KB = '64'
+# Every title buffer gets a two-sided card copy regardless of size
+# (VICTORY_CARD_ALL): cut `thin` ~half in cardall-dense, +1.4 fps matched.
+$env:VICTORY_CARD_ALL = '1'
 $env:VICTORY_LEGACY_MUL = 'data'
 $env:VICTORY_SUBMIT_PREP = 'full'
 $env:VICTORY_PORT_CBV = '1'
