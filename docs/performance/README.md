@@ -208,6 +208,12 @@ de la tabla de arriba.
     sintió **peor en general** (manejar, mover cámara, caminar), con el
     detalle de vehículos más notorio y sin ganar fluidez. No adoptar; el
     perfil visual queda sin vehicle bias.
+21. **PRs de upstream adoptados**: #108 (`VICTORY_COPY_FILTER`, salta bloques
+    de 256 B sin cambios al copiar), #116 (corta el scan de `named_in_upload`
+    al final del request) y #103 (biblioteca de pipelines keyed por adaptador).
+    #85 (SlotBits) se revirtió por conflicto con `claim_free_runs_in` y
+    beneficio marginal. En `prs-dense` (manejando) se sintió bien y `prep/draw`
+    2,45 vs 3,58; sin regresión percibida.
 
 ## Próximas pruebas
 

@@ -1054,3 +1054,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 13:42:59.370 | 19.60 | 51.00 | 20.80 | 8.00 | 9.00 | 7258 |
 | 13:43:04.597 | 19.60 | 50.90 | 18.60 | 13.60 | 6.70 | 7480 |
 
+
+## prs-dense
+
+- **Log:** `play-1796489605.log`
+- **Ventana:** 13:53:31.992 → 13:55:46.836 (2.2 min)
+- **Muestras:** 27 totales; 14 con draws ≥ 500; 11 con `pipe=0`
+- **Notas:** sin overrides
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 23.50 / 20.00 / 24.19 |
+| Draws medios | 5950.00 |
+| prep / thin / idle | 14.56 / 7.67 / 8.43 ms |
+| prep/draw / thin/draw | 2.45 / 1.29 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 23.50 / 20.00 |
+| prep/draw / thin/draw limpio | 2.45 / 1.29 µs |
+| GPU | 0.14 ms |
+| Pipelines | 583 desde caché del driver, 0 recompiladas por el driver, 3887 creadas desde caché, **6 frescas** (11.00 s, la más larga 4978.00 ms) |
+| First binds | 3606 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 13:54:45.350 | 18.80 | 53.20 | 15.80 | 12.40 | 8.40 | 7604 |
+| 13:55:10.890 | 20.00 | 50.00 | 18.50 | 9.60 | 9.30 | 6996 |
+| 13:55:26.259 | 21.50 | 46.50 | 17.10 | 10.40 | 6.10 | 7208 |
+| 13:55:16.040 | 22.80 | 43.90 | 18.90 | 7.30 | 5.40 | 7040 |
+| 13:55:31.465 | 23.20 | 43.10 | 16.40 | 10.30 | 5.70 | 7361 |
+

@@ -304,6 +304,10 @@ En `C:\Games\ReVIctory-Src`:
   el **parpadeo de vidrios** y subió la calidad percibida, con zonas normales
   fluidas. `VICTORY_TITLE_QUALITY=taa=0`, `VICTORY_DOF=0`. Pendiente: bajones
   al manejar/chocar (re-medir con el caché de efectos ya caliente).
+- **PRs de upstream adoptados**: #108 (`VICTORY_COPY_FILTER`), #116 (`upload`
+  scan) y #103 (pipeline library por adaptador); #85 (SlotBits) revertido por
+  conflicto. `prs-dense` manejando se sintió bien. Ramas propias listas para
+  PR: `pr/mirror-cache` y `pr/gpu-ro-skip-amd` (pusheadas al fork).
 - **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
   VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
   (velocímetro/phone/free-cam). Se tomó de upstream el subsistema
