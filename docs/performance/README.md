@@ -17,7 +17,8 @@ sin depender del historial del chat.
 ## Cómo registrar una corrida
 
 1. Correr el juego con el entorno que se quiera probar (idealmente con
-   `test-run.ps1`, que no toca `launcher.txt`).
+   `test-run.ps1`, que no toca `launcher.txt`). Si usás `test-run.ps1`, la
+   corrida se registra sola al salir del juego.
 2. Al salir, registrar el log:
 
 ```powershell

@@ -141,4 +141,10 @@ $elapsed = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
 Add-Content -Path $note -Value ("ended={0}" -f (Get-Date).ToString('s'))
 Add-Content -Path $note -Value ("exit={0} minutes={1}" -f $code, $elapsed)
 Write-Host ("Terminó code={0} en {1} min" -f $code, $elapsed) -ForegroundColor Green
+$notes = if ($Set.Count -gt 0) { $Set -join '; ' } else { 'sin overrides' }
+try {
+    & (Join-Path $PSScriptRoot 'tools\record-run.ps1') -Log $logFile -Label $Name -Notes $notes
+} catch {
+    Write-Host ("No se pudo registrar la corrida: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+}
 exit $code

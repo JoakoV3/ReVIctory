@@ -205,7 +205,7 @@ En `C:\Games\ReVIctory-Src`:
   .\test-run.ps1 -Name lod -Set 'VICTORY_LOD_SCALE=0.9','VICTORY_SMALL_CULL=1.15'
   .\test-run.ps1 -Name threadsmax -Set 'VICTORY_THIN_THREADS=12','VICTORY_WIDE_THREADS=6'
   ```
-  Genera `play-<epoch>.log` y `test-<name>-<epoch>.txt` en `%LOCALAPPDATA%\revictory\logs`.
+  Genera `play-<epoch>.log` y `test-<name>-<epoch>.txt` en `%LOCALAPPDATA%\revictory\logs`, y al salir del juego registra la corrida en `docs/performance/`.
 
 - **`analyze-run.ps1`** — resume cualquier log:
   ```powershell
