@@ -198,6 +198,12 @@ de la tabla de arriba.
     `INPLACE=0`, `THIN_SPLIT=0`) se ve **igual**, y rinde peor (27,5 fps,
     `thin` 20 ms). Es un track aparte (posible TAA a 30 fps o pop-in de LOD),
     no se persigue tocando los switches de memoria.
+19. **Perfil visual adoptado**: `TAA off` (`VICTORY_TITLE_QUALITY=taa=0`),
+    `VICTORY_DOF=0` y LOD/cull `0,5/2,5`. En `visual-taaoff` el usuario
+    reportó **sin shimmer, sin parpadeo y mejor calidad**; zonas normales
+    fluidas. Queda de default en `test-run.ps1` y `launcher.txt`. Pendiente:
+    los bajones al **manejar/chocar** (probablemente compilaciones frescas de
+    efectos + streaming de zona nueva; re-medir con el caché ya caliente).
 
 ## Próximas pruebas
 

@@ -992,3 +992,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 13:34:57.647 | 27.50 | 36.40 | 10.80 | 16.60 | 2.40 | 5938 |
 | 13:34:47.434 | 30.00 | 33.40 | 10.10 | 0.90 | 19.20 | 4224 |
 
+
+## visual-taaoff
+
+- **Log:** `play-1796488610.log`
+- **Ventana:** 13:36:57.167 → 13:39:26.814 (2.5 min)
+- **Muestras:** 30 totales; 17 con draws ≥ 500; 12 con `pipe=0`
+- **Notas:** VICTORY_TITLE_QUALITY=taa=0; VICTORY_DOF=0; VICTORY_LOD_SCALE=0.5; VICTORY_SMALL_CULL=2.5
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 24.00 / 21.70 / 22.79 |
+| Draws medios | 5229.42 |
+| prep / thin / idle | 18.71 / 39.63 / 10.57 ms |
+| prep/draw / thin/draw | 3.58 / 7.58 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 24.00 / 21.80 |
+| prep/draw / thin/draw limpio | 2.40 / 1.27 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4463 desde caché del driver, 0 recompiladas por el driver, 5 creadas desde caché, **8 frescas** (10.50 s, la más larga 5398.00 ms) |
+| First binds | 3625 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 13:38:04.717 | 1.20 | 803.30 | 76.40 | 397.50 | 31.20 | 1171 |
+| 13:39:16.548 | 20.90 | 47.90 | 16.90 | 9.50 | 10.10 | 6911 |
+| 13:38:45.586 | 21.70 | 46.20 | 13.30 | 12.00 | 6.20 | 5421 |
+| 13:39:06.094 | 21.80 | 45.90 | 16.40 | 8.00 | 7.10 | 7529 |
+| 13:38:35.404 | 22.30 | 44.80 | 15.30 | 9.10 | 7.10 | 6511 |
+

@@ -299,9 +299,11 @@ En `C:\Games\ReVIctory-Src`:
   10k+; `thin` cae a la mitad; p10 23,2. VRAM máx 7.270 MB, sin artefactos.
 - **`VICTORY_LANE_CORE=1` descartado**: en 4-6k 27,0 fps vs 29,9 de
   `cardall`; reservar un núcleo al lane encarece `thin`. Default off.
-- **LOD/cull 0,45/2,8 adoptado** (default en `test-run.ps1` y `launcher.txt`):
-  `lodagr-dense` en 4-6k dio 30,0 constantes (p10 30,0, thin 0,9 ms, idle
-  21,5 ms), sin pop-in. En 10k+ sigue ~21 fps.
+- **LOD/cull 0,5/2,5 + TAA off + DOF off adoptado** (default en
+  `test-run.ps1` y `launcher.txt`): `visual-taaoff` eliminó el **shimmer** y
+  el **parpadeo de vidrios** y subió la calidad percibida, con zonas normales
+  fluidas. `VICTORY_TITLE_QUALITY=taa=0`, `VICTORY_DOF=0`. Pendiente: bajones
+  al manejar/chocar (re-medir con el caché de efectos ya caliente).
 - **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
   VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
   (velocímetro/phone/free-cam). Se tomó de upstream el subsistema
