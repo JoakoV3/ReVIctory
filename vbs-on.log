@@ -1,0 +1,4 @@
+﻿[04:44:51] Memory Integrity / HVCI: Enabled=1
+[04:44:51] VBS: EnableVirtualizationBasedSecurity=1
+[04:44:51] bcdedit hypervisorlaunchtype auto: La operación se completó correctamente.
+[04:44:51] Listo. Reinicia Windows para volver a activar VBS/HVCI.

@@ -88,8 +88,9 @@ El cambio quedó aplicado.
 - Las dos corridas quedaron `focused=false`; aun así el p50 coincide con
   `ab-agresivo`, que sí tenía foco.
 - **Conclusión:** VBS/HVCI off no compensa el costo de seguridad.
-  Recomendado revertir con `tools\vbs-on.ps1` y reiniciar. No parece
-  necesario otra corrida de confirmación.
+  **Revertido** el 2026-12-05 04:44 con `tools\vbs-on.ps1`; falta reiniciar
+  para que vuelva a estar activo. No parece necesaria otra corrida de
+  confirmación.
 
 ## Medición
 

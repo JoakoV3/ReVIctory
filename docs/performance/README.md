@@ -11,6 +11,8 @@ sin depender del historial del chat.
 - [`runs.md`](runs.md) — la misma información en detalle, con los peores frames.
 - [`mirror-cache-fix.md`](mirror-cache-fix.md) — el análisis del arreglo de
   `MirrorCache`/`ListViews` y el perfil de CPU que lo motivó.
+- [`research-2026-12-05.md`](research-2026-12-05.md) — investigación Darner +
+  D3D12 + código de ReVIctory, palancas nuevas y plan de pruebas.
 - [`cpu-profile-diag.md`](cpu-profile-diag.md) — perfil de CPU en zona densa
   (CPU saturada), por qué fallan las memos de `State::tables` y el A/B de
   LOD/cull que quedó adoptado.
@@ -158,10 +160,19 @@ de la tabla de arriba.
 
 ## Próximas pruebas
 
-- **VBS/HVCI apagado**: medido (`vbs-off` y `vbs-off-focus`): p50 23,2–23,4
-  vs 23,3 de `ab-agresivo`, **sin ganancia**; el hitch de 1,7 s fue una
-  transición/carga. Recomendado revertir con `tools\vbs-on.ps1`; detalle en
+- **VBS/HVCI**: medido (`vbs-off` y `vbs-off-focus`): p50 23,2–23,4 vs 23,3
+  de `ab-agresivo`, **sin ganancia**. Revertido con `tools\vbs-on.ps1`;
+  **falta reiniciar** para que vuelva a estar activo. Detalle en
   [`vbs-off.md`](vbs-off.md).
+- **`VICTORY_TITLE_PRIORITY_MAX=0`** (y `=1`): implementado; capa la prioridad
+  de los hilos del título. En Darner midió −4 ms/frame y p99 −5 ms en un
+  7500X3D. Es la primera a probar.
+- **`VICTORY_GPU_RO_SKIP=1`**: implementado como override en AMD; validar
+  visualmente. En NVIDIA dio +16% en un caso; en AMD no está medido.
+- `VICTORY_CARD_STEPS=2` (y `=1` si hay artefactos).
+- `VICTORY_TEXTURE_STAGE_MS=24` para los hitches de streaming.
+- `VICTORY_CARD_BUFFERS_MIN_KB=64`; después `VICTORY_CARD_ALL=1` por separado.
+- `VICTORY_LANE_CORE=1`.
 - `WARM ALL` (o `WARM USED` después de visitar la transición) y repetir la
   misma ruta para ver si el lagazo de 743 ms baja.
 - Tuning de streaming: `VICTORY_DSTORAGE_WORKERS`, `_PRIORITY`,

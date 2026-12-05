@@ -414,8 +414,38 @@ pub extern "C" fn __p___argv() -> *mut *mut *mut c_char {
 /// "below normal". Six of the title's threads run at "idle", the streaming
 /// pager's among them; on the console they have what the rest of the title
 /// leaves of its cores. A PC's processors are also wanted by other programs
-/// Passes thread priority requests straight through to the host OS.
+/// The highest priority the title's threads may run at
+/// (`VICTORY_TITLE_PRIORITY_MAX`; unset: as asked). The title asks for
+/// "highest" for its job workers, which spin; on a PC they can starve the
+/// threads a frame waits for. The audio thread's "time critical" is kept.
+fn priority_max() -> Option<i32> {
+    static MAX: std::sync::OnceLock<Option<i32>> = std::sync::OnceLock::new();
+    *MAX.get_or_init(|| {
+        let max = std::env::var("VICTORY_TITLE_PRIORITY_MAX")
+            .ok()?
+            .trim()
+            .parse::<i32>()
+            .ok()?
+            .clamp(-2, 2);
+        tracing::info!(max, "the title's thread priorities are held at most (VICTORY_TITLE_PRIORITY_MAX)");
+        Some(max)
+    })
+}
+
+/// The priority `given` held at `max`, but never the audio thread's
+/// "time critical".
+fn held_at(given: i32, max: Option<i32>) -> i32 {
+    const TIME_CRITICAL: i32 = 15;
+    match max {
+        Some(max) if given != TIME_CRITICAL => given.min(max),
+        _ => given,
+    }
+}
+
+/// Passes thread priority requests through, capped by
+/// [`priority_max`].
 pub extern "system" fn SetThreadPriority(thread: *mut c_void, priority: i32) -> i32 {
+    let priority = held_at(priority, priority_max());
     // SAFETY: the title passes a thread handle.
     unsafe { windows_sys::Win32::System::Threading::SetThreadPriority(thread, priority) }
 }
@@ -721,6 +751,15 @@ mod tests {
         })
         .join()
         .unwrap();
+    }
+
+    #[test]
+    fn title_priority_is_capped_but_audio_is_kept() {
+        assert_eq!(held_at(2, Some(0)), 0);
+        assert_eq!(held_at(1, Some(0)), 0);
+        assert_eq!(held_at(-1, Some(0)), -1);
+        assert_eq!(held_at(15, Some(0)), 15);
+        assert_eq!(held_at(2, None), 2);
     }
 
     #[test]
