@@ -98,6 +98,10 @@ $env:VICTORY_POOL_BLOCK_MB = '16'
 $env:VICTORY_RIPE_BLOCKS = '4'
 $env:VICTORY_RECOMP = '2'
 $env:VICTORY_RT_PRESET = 'nort'
+# #175 defaults the zero-copy R32_UINT -> R9G9B9E5 alias off (some drivers
+# reject the view and lose the device). The RX 6800 took it for every run, so
+# keep the measured path on until it is shown to cost or break.
+$env:VICTORY_DIRECT_ALIAS = '1'
 # NO_NVIDIA / NO_DLSS / NO_DLSS_FRAMEGEN / FSR off
 $env:VICTORY_NVIDIA = '0'
 $env:VICTORY_DLSS = '0'

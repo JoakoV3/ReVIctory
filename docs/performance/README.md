@@ -235,6 +235,21 @@ de la tabla de arriba.
     AVX-512 dropeó geometría (`draws=1271` vs ~6k, `indirect_dropped=1375`) y
     disparó recompilaciones masivas de pipeline. No adoptar en este build/CPU
     (Zen 4); quedan revertidos en `integration`.
+26. **Sync a `origin/main` `dff5d31` (27 commits, #192/#194/#195/#201/#204/
+    #206/#208/#213/#214/#215 y "warm antes de jugar")**: traductor sin cambios
+    (`fp=782412e7150451c9`) y warm intacto (`used_missing=0`,
+    `known_missing=0`), así que sin re-traducir. Conflicto solo en
+    `title_settings.rs` (imports: se conservan `setting_feedback_name` y
+    `taa`). El `extra=` de `launcher.txt` estaba **vacío**: las partidas por la
+    GUI no usaban LOD 0.5/2.5, TAA off ni DOF off. Ahora `extra=` lleva el
+    perfil medido (incluye `VICTORY_DIRECT_ALIAS=1` para no perder el alias
+    zero-copy que el RX 6800 venía usando; #175 lo apaga por default).
+27. **Lote #175/#190/#173/#198 adoptado** (host/GPU, sin tocar el traductor).
+    Bench `cruise-wait` con 150 s de asentamiento: `spawn_idle` 30,00 (tope),
+    `cruise_out` 28,94 vs 28,53, `cruise_back` 29,03 vs 26,81; limpio
+    `prep/draw` 3,57 vs 3,48 µs, `thin/draw` 0,22 vs 0,37 µs. Arranque: 3.611
+    pipelines desde la biblioteca en 2,3 s (antes 3.480 en 14,6 s). Sin
+    regresión; se queda.
 
 ## Próximas pruebas
 

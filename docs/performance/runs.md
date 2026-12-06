@@ -1273,3 +1273,34 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 14:05:01.613 | 25.40 | 39.40 | 16.10 | 4.60 | 13.00 | 3113 |
 | 14:05:16.995 | 29.60 | 33.80 | 10.40 | 0.40 | 19.90 | 2626 |
 
+
+## batch1-bench
+
+- **Log:** `play-1796577417.log`
+- **Ventana:** 14:17:06.808 → 14:20:57.513 (3.8 min)
+- **Muestras:** 44 totales; 38 con draws ≥ 500; 38 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 25.90 / 28.00 |
+| Draws medios | 3604.95 |
+| prep / thin / idle | 16.09 / 29.29 / 17.46 ms |
+| prep/draw / thin/draw | 4.46 / 8.12 µs |
+| Hitches ≥100 ms | 2 |
+| FPS p50 / p10 limpio | 30.00 / 29.00 |
+| prep/draw / thin/draw limpio | 3.57 / 0.22 µs |
+| GPU | 0.00 ms |
+| Pipelines | 3611 desde caché del driver, 189 recompiladas por el driver, 295 creadas desde caché, **1 frescas** (0.70 s, la más larga 650.00 ms) |
+| First binds | 3250 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 14:17:37.550 | 0.90 | 1135.10 | 137.30 | 674.90 | 33.70 | 1548 |
+| 14:17:51.484 | 2.20 | 448.30 | 20.70 | 410.70 | 8.20 | 8597 |
+| 14:17:42.931 | 16.50 | 60.70 | 26.90 | 7.50 | 6.60 | 6978 |
+| 14:20:57.513 | 25.90 | 38.70 | 18.20 | 8.70 | 3.60 | 5104 |
+| 14:20:52.370 | 29.00 | 34.50 | 13.40 | 2.80 | 12.10 | 2596 |
+
