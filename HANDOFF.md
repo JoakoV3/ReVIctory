@@ -322,6 +322,12 @@ En `C:\Games\ReVIctory-Src`:
 - **#134/#133 (AVX-512) revertidos**: el cull espacial AVX-512 dropeó
   geometría (`draws=1271`, `indirect_dropped=1375`) y disparó recompilaciones
   de pipeline. No adoptar en Zen 4 con este build.
+- **Sync a `origin/main` `985d218` (59 commits, 2026-12-06)**: nuevos recomps
+  quirúrgicos (Wave 2, +20), dual-CCD L3, table writes, dstorage, y ya incluye
+  #133/#131/#129/#52/#93/#95/#96/#98/#114/#90/#73/#83/#176/#178/#182/#185/#187.
+  Traductor nuevo (`fp=782412e7150451c9`), re-warm de 5812 (used) hecho.
+  `sync-dense` p50 28,3 pero con 1564 pipelines frescos (compilación por
+  contenido nuevo): pendiente re-medir con todo caliente y decidir WARM ALL.
 - **Merge de `origin/main` (23 commits, 2026-12-05)**: trae fixes de fugas
   VRAM/RAM, GPU timestamp profiler, el revert de `thin` y overlays nuevos
   (velocímetro/phone/free-cam). Se tomó de upstream el subsistema

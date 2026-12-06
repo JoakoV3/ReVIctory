@@ -141,15 +141,6 @@ pub(crate) static AMBIENT_RADIUS: LiveF32 = LiveF32::new("VICTORY_AMBIENT_SHADE 
 /// (`VICTORY_AMBIENT_AIR`, default 2.5 indoors; `0` or `off`: what the title has).
 pub(crate) static AMBIENT_AIR: LiveF32 = LiveF32::new("VICTORY_AMBIENT_AIR", air_at_start);
 
-/// Indoor air and glass froxels over windows and open doors seen from inside
-/// (`crate::ambient`, `VICTORY_AMBIENT_WINDOW_AIR`; on, `0` or `off`: only
-/// interior columns are bounded, as before). With the camera indoors, the room's
-/// air in front of a window kept the window's unshadowed light: a white haze
-/// over every window seen from inside.
-pub(crate) static AMBIENT_WINDOW_AIR: LiveBool = LiveBool::new("VICTORY_AMBIENT_WINDOW_AIR", || {
-    std::env::var("VICTORY_AMBIENT_WINDOW_AIR").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
-});
-
 #[cfg(windows)]
 fn air_at_start() -> f32 {
     crate::ambient::air_at_start()
