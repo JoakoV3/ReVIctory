@@ -91,6 +91,8 @@ static HUD: AtomicBool = AtomicBool::new(false);
 static SPEEDO: AtomicBool = AtomicBool::new(false);
 /// Speedometer display unit: `false` = MPH (default), `true` = KM/H.
 static SPEEDO_METRIC: AtomicBool = AtomicBool::new(false);
+/// Top-center pipeline compilation progress banner (default on; shown while pipelines compile).
+static PIPELINE_BANNER: AtomicBool = AtomicBool::new(true);
 /// The menu is open (and has the input).
 static MENU: AtomicBool = AtomicBool::new(false);
 
@@ -143,6 +145,12 @@ pub fn captured() -> bool {
         return false;
     }
     !crate::live::MENU_PASSTHROUGH.get() || ui::wants_keyboard()
+}
+
+/// Whether the cursor is to be hidden inside the window while the menu does
+/// not have the mouse (the menu's "Hide cursor", `VICTORY_HIDE_CURSOR`).
+pub fn hide_cursor() -> bool {
+    crate::live::HIDE_CURSOR.get()
 }
 
 /// Sets the F3 HUD visibility and persists it to `overlay.txt` across restarts.
@@ -209,6 +217,38 @@ pub(crate) fn set_speedo_metric(metric: bool) {
     speedo_at_start();
     if SPEEDO_METRIC.swap(metric, Relaxed) != metric {
         save("vehicle_speedo_unit", if metric { "kmh" } else { "mph" });
+    }
+}
+
+fn pipeline_banner_initial_state(env_val: Option<&std::ffi::OsStr>, saved_val: Option<&str>) -> bool {
+    if let Some(v) = env_val {
+        return !matches!(v.to_string_lossy().trim().to_ascii_lowercase().as_str(), "" | "0" | "off" | "false");
+    }
+    saved_val.map_or(true, |v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false"))
+}
+
+fn pipeline_banner_at_start() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let env = std::env::var_os("VICTORY_PIPELINE_BANNER");
+        let saved_val = saved("pipeline_banner");
+        PIPELINE_BANNER.store(pipeline_banner_initial_state(env.as_deref(), saved_val.as_deref()), Relaxed);
+    });
+}
+
+/// Whether the top-center pipeline compile progress bar is enabled (default on).
+pub(crate) fn pipeline_banner_enabled() -> bool {
+    pipeline_banner_at_start();
+    enabled() && PIPELINE_BANNER.load(Relaxed)
+}
+
+/// Enables or disables the top-center pipeline compile progress bar and persists
+/// the choice to `overlay.txt`.
+pub(crate) fn set_pipeline_banner(shown: bool) {
+    pipeline_banner_at_start();
+    if PIPELINE_BANNER.swap(shown, Relaxed) != shown {
+        save("pipeline_banner", if shown { "1" } else { "0" });
+        tracing::info!(shown, "overlay: pipeline compile banner");
     }
 }
 
@@ -291,6 +331,16 @@ mod tests {
         assert!(hud_initial_state(None, Some("1")));
         assert!(hud_initial_state(Some(OsStr::new("1")), Some("0")));
         assert!(!hud_initial_state(Some(OsStr::new("0")), Some("1")));
+    }
+
+    #[test]
+    fn pipeline_banner_defaults_on_and_respects_saved_and_env() {
+        use std::ffi::OsStr;
+        assert!(pipeline_banner_initial_state(None, None));
+        assert!(pipeline_banner_initial_state(None, Some("1")));
+        assert!(!pipeline_banner_initial_state(None, Some("0")));
+        assert!(!pipeline_banner_initial_state(Some(OsStr::new("0")), Some("1")));
+        assert!(pipeline_banner_initial_state(Some(OsStr::new("1")), Some("0")));
     }
 
     #[test]

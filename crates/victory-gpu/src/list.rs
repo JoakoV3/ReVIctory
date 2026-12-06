@@ -1935,13 +1935,27 @@ extern "system" fn sync(this: This, flags: u32, control: u32, address: u64, size
             return;
         }
         if let Some(list) = host_list(this) {
-            use windows::Win32::Graphics::Direct3D12::D3D12_RESOURCE_BARRIER;
+            use windows::Win32::Graphics::Direct3D12::{
+                D3D12_BARRIER_ACCESS, D3D12_BARRIER_SYNC, D3D12_GLOBAL_BARRIER, D3D12_RESOURCE_BARRIER,
+            };
             #[cfg(feature = "diagnostics")]
             crate::copystat::add(crate::copystat::C::WaitsForGroups, 1);
-            // SAFETY: the same layout; no resource named.
-            let barrier = unsafe { std::mem::transmute::<Barrier, D3D12_RESOURCE_BARRIER>(UAV_BARRIER) };
+            let full = D3D12_GLOBAL_BARRIER {
+                SyncBefore: D3D12_BARRIER_SYNC(groups::sync::ALL as i32),
+                SyncAfter: D3D12_BARRIER_SYNC(groups::sync::ALL as i32),
+                AccessBefore: D3D12_BARRIER_ACCESS(groups::access::COMMON as i32),
+                AccessAfter: D3D12_BARRIER_ACCESS(groups::access::COMMON as i32),
+            };
+            // When enhanced barriers are active, record pipeline_sync as an
+            // enhanced global barrier so `Rec` coalesces it cleanly with
+            // adjacent enhanced barriers and strips redundant legacy UAV drains.
             // SAFETY: an open list.
-            unsafe { list.list.barriers(&[barrier]) };
+            if !(groups::on() && enhanced() && unsafe { list.list.global(&full) }) {
+                // SAFETY: the same layout; no resource named.
+                let barrier = unsafe { std::mem::transmute::<Barrier, D3D12_RESOURCE_BARRIER>(UAV_BARRIER) };
+                // SAFETY: an open list.
+                unsafe { list.list.barriers(&[barrier]) };
+            }
         }
     }
     let _ = (this, flags, control, address, size);
@@ -2240,6 +2254,7 @@ mod state {
     ) {
         super::count_draw();
         if indirect != 0 {
+            super::INDIRECT_MESH_X.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             static ONCE: std::sync::Once = std::sync::Once::new();
             ONCE.call_once(|| tracing::warn!("indirect mesh dispatches dropped"));
             return;
@@ -2321,15 +2336,18 @@ extern "system" fn execute_indirect(
 ) {
     count_draw();
     let Some((stride, args)) = crate::signature::layout(signature) else {
+        INDIRECT_SIG.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         return;
     };
     let address = crate::resource::buffer_bytes(arguments).map(|(p, _)| p as u64 + offset);
     let counter = crate::resource::buffer_bytes(count).map(|(p, _)| p as u64 + count_offset);
     let mut ran = false;
+    let mut matched_sig = false;
     #[cfg(windows)]
     if let ([[kind, ..]], Some(address)) = (args, address)
         && (count.is_null() || counter.is_some())
     {
+        matched_sig = true;
         const DISPATCH: u32 = 2;
         const DISPATCH_SINGLE: u32 = 105;
         let kind = if *kind == DISPATCH_SINGLE { DISPATCH } else { *kind };
@@ -2347,7 +2365,11 @@ extern "system" fn execute_indirect(
     if ran {
         return;
     }
-    INDIRECT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if matched_sig {
+        INDIRECT_EXEC.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    } else {
+        INDIRECT_SIG.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
     static SEEN: std::sync::Mutex<Vec<usize>> = std::sync::Mutex::new(Vec::new());
     let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     if !seen.contains(&(signature as usize)) {
@@ -2363,11 +2385,41 @@ extern "system" fn execute_indirect(
     }
 }
 
-/// Indirect executions dropped since the last call.
-pub(crate) fn take_indirect() -> u64 {
-    INDIRECT.swap(0, std::sync::atomic::Ordering::Relaxed)
+/// Per-reason counts of indirect executions dropped since the last snapshot.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct IndirectDropCounts {
+    /// Unsupported/unknown command signature or non-buffer arguments/counter.
+    pub sig: u64,
+    /// Supported signature that `State::execute_indirect` could not run.
+    pub exec: u64,
+    /// Indirect `DispatchMeshX` calls (group count in GPU memory).
+    pub mesh_x: u64,
 }
-static INDIRECT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+impl IndirectDropCounts {
+    pub(crate) const fn total(self) -> u64 {
+        self.sig + self.exec + self.mesh_x
+    }
+}
+
+/// Per-reason indirect executions dropped since the last call.
+pub(crate) fn take_indirect_reasons() -> IndirectDropCounts {
+    use std::sync::atomic::Ordering::Relaxed;
+    IndirectDropCounts {
+        sig: INDIRECT_SIG.swap(0, Relaxed),
+        exec: INDIRECT_EXEC.swap(0, Relaxed),
+        mesh_x: INDIRECT_MESH_X.swap(0, Relaxed),
+    }
+}
+
+/// Indirect executions dropped since the last call.
+#[allow(dead_code)]
+pub(crate) fn take_indirect() -> u64 {
+    take_indirect_reasons().total()
+}
+static INDIRECT_SIG: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static INDIRECT_EXEC: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static INDIRECT_MESH_X: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 fn count_dispatch() {
     DISPATCHES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
@@ -2627,14 +2679,33 @@ extern "system" fn barrier_groups(this: This, count: u32, groups: *const u8) {
         } else {
             with_state(this, |_, state| state.waited_without_parser());
         }
-        // Bindless-only textures (e.g. the 512x512 GPU HZB pyramid written via
-        // UAV and then sampled only through the descriptor heap by compute
-        // culling) never hit `draw.rs::readable()`. Transition any plain host
-        // texture out of UNORDERED_ACCESS when the title's barrier asks for a
-        // shader-resource read layout so it does not stay stuck in UAV state
-        // across ExecuteCommandLists.
+        // Bindless-only textures (e.g. the 512x512 GPU HZB pyramid and the
+        // terrain virtual-texture indirection/feedback maps written via
+        // bindless UAVs and read only through the descriptor heap) never hit
+        // `draw.rs::readable()`. Transition plain host textures symmetrically
+        // between UNORDERED_ACCESS and SHADER_READ when the title's enhanced
+        // barrier requests those accesses/layouts so they do not stay stuck in
+        // either state across ExecuteCommandLists.
         if let Some(items) = items.as_deref() {
+            use windows::Win32::Graphics::Direct3D12::*;
+            const UNORDERED_ACCESS: u32 = 0x8;
             const SHADER_READ: u32 = 0x40 | 0x80; // NON_PIXEL_SHADER_RESOURCE | PIXEL_SHADER_RESOURCE
+            let is_uav_layout = |layout: u32| {
+                layout == D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_UNORDERED_ACCESS.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_UNORDERED_ACCESS.0 as u32
+            };
+            let is_read_layout = |layout: u32| {
+                layout == D3D12_BARRIER_LAYOUT_COMMON.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_GENERIC_READ.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_SHADER_RESOURCE.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_COMMON.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_GENERIC_READ.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_SHADER_RESOURCE.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_COMMON.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_GENERIC_READ.0 as u32
+                    || layout == D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_SHADER_RESOURCE.0 as u32
+            };
             let yt_open = crate::phone_screen::is_youtube_open();
             for item in items {
                 if yt_open
@@ -2646,16 +2717,24 @@ extern "system" fn barrier_groups(this: This, count: u32, groups: *const u8) {
                     crate::phone_screen::maybe_blit_after_rt(list, tb.resource, "barrier_group");
                 }
                 if let groups::Item::Texture(tb) = item
-                    && tb.scopes.access_before & groups::access::UNORDERED_ACCESS != 0
-                    && tb.scopes.access_after & (groups::access::WRITES | groups::access::TARGET_WRITES) == 0
-                    && (tb.scopes.access_after & groups::access::SHADER_RESOURCE != 0
-                        || matches!(tb.layout_after, 0 | 2 | 5 | 17 | 20 | 23 | 26))
                     && !tb.resource.is_null()
                     && crate::resource::is_resource(tb.resource)
-                    && crate::resource::made_copy(tb.resource).is_some()
                     && crate::resource::twin(tb.resource).is_none()
+                    && let Some(copy) = crate::resource::made_copy(tb.resource)
                 {
-                    ensure_state(list, tb.resource, SHADER_READ);
+                    if tb.scopes.access_before & groups::access::UNORDERED_ACCESS != 0
+                        && tb.scopes.access_after & (groups::access::WRITES | groups::access::TARGET_WRITES) == 0
+                        && (tb.scopes.access_after & groups::access::SHADER_RESOURCE != 0
+                            || is_read_layout(tb.layout_after))
+                    {
+                        ensure_state(list, tb.resource, SHADER_READ);
+                    } else if tb.scopes.access_after & groups::access::TARGET_WRITES == 0
+                        && (tb.scopes.access_after & groups::access::UNORDERED_ACCESS != 0
+                            || is_uav_layout(tb.layout_after))
+                        && copy.flags() & 0x4 != 0
+                    {
+                        ensure_state(list, tb.resource, UNORDERED_ACCESS);
+                    }
                 }
             }
         }

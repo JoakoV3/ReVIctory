@@ -55,6 +55,7 @@ pub mod dxgi;
 #[cfg(windows)]
 pub mod external;
 pub mod fence;
+pub mod finals;
 pub mod frame;
 #[cfg(windows)]
 pub mod framegen;
@@ -92,6 +93,7 @@ pub mod saves;
 mod picked;
 #[cfg(windows)]
 mod card_pool;
+mod shared_pool;
 #[cfg(windows)]
 mod pool;
 #[cfg(all(windows, feature = "diagnostics"))]
@@ -100,6 +102,7 @@ mod popwatch;
 mod primitive;
 pub mod query;
 pub mod queue;
+pub(crate) mod queues;
 #[cfg(all(windows, feature = "diagnostics"))]
 pub mod replay;
 #[cfg(windows)]
@@ -124,6 +127,8 @@ mod soft;
 mod tiles;
 pub mod signature;
 mod switch;
+#[cfg(windows)]
+mod tablewrite;
 #[cfg(all(windows, feature = "diagnostics"))]
 mod ab;
 #[cfg(windows)]
@@ -184,8 +189,9 @@ pub fn frames_begun() -> u64 {
 pub use inplace::{title_memory_freeing, title_memory_section, title_memory_section_gone, title_memory_view};
 #[cfg(windows)]
 pub use soft::{
-    Coming, SoftHooks, soft_counts, soft_pages_level, soft_told, title_memory_asking, title_memory_coming, title_memory_leaving, title_memory_soft,
-    title_memory_soft_mapped, title_memory_soft_shown, title_memory_there, title_memory_unchanged, use_soft_pages, use_soft_pages_batch,
+    Coming, SoftHooks, soft_counts, soft_pages_level, soft_told, title_memory_asking, title_memory_coming,
+    title_memory_coming_raced, title_memory_leaving, title_memory_soft, title_memory_soft_mapped,
+    title_memory_soft_shown, title_memory_there, title_memory_unchanged, use_soft_pages, use_soft_pages_batch,
 };
 /// DirectStorage's bytes are at an address the title sees them at (counts,
 /// diagnostics builds: `late`).

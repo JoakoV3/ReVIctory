@@ -1824,9 +1824,8 @@ mod many_askers_tests {
                         let to = page + 1 + next((PAGES - page).min(3));
                         // Written through one view, asked about at another.
                         let (through, asked) = (all[next(VIEWS)], next(VIEWS));
-                        let how: usize;
                         let (at, last) = (all[asked], &mut last[asked]);
-                        if next(4) != 0 {
+                        let how = if next(4) != 0 {
                             // As in the test above, or after a word of ours,
                             // or past the guard.
                             let word = through + page * PAGE + t * 8;
@@ -1863,7 +1862,7 @@ mod many_askers_tests {
                                 }
                                 unsafe { (word as *mut u64).write_volatile(1) };
                             }
-                            how = h;
+                            h
                         } else {
                             // Nothing written: what is asked counts as before.
                             by_bits.fetch_add(
@@ -1875,7 +1874,7 @@ mod many_askers_tests {
                                 *l = now;
                             }
                             continue;
-                        }
+                        };
                         let (now, written) = writes(at + from * PAGE, at + to * PAGE, true).expect("a view");
                         let number = written.iter().find(|w| w.0 == at / PAGE + page).map_or(0, |w| w.1);
                         assert!(

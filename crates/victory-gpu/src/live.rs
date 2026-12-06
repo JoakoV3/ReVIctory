@@ -188,6 +188,12 @@ pub(crate) static REFLECT_LEVEL: LiveF32 = LiveF32::new("VICTORY_REFLECT_STANDIN
 /// on by default at 1; `0` or `off`: off; shares limit/floor/sky-lit test with
 /// opaque).
 pub(crate) static REFLECT_GLASS: LiveF32 = LiveF32::new("VICTORY_REFLECT_GLASS", glass_reflect_at_start);
+/// Live diagnostic overlay for glass reflections (`VICTORY_GLASS_DEBUG`, 0=off,
+/// 1=solid magenta after TemporalResolveAlpha, 2=t58 mask green/red, 3=solid
+/// cyan after UpscaleAlpha).
+pub(crate) static GLASS_DEBUG: LiveF32 = LiveF32::new("VICTORY_GLASS_DEBUG", || {
+    env_f32("VICTORY_GLASS_DEBUG").filter(|v| (0.0..=3.0).contains(v)).unwrap_or(0.0)
+});
 /// The water reflections' stand-in (`crate::ambient`, `VICTORY_REFLECT_WATER`,
 /// on by default at 1; `0` or `off`: off; shares limit/floor/sky-lit test with
 /// opaque).
@@ -228,6 +234,15 @@ pub(crate) static REFLECT_LEAST: LiveF32 = LiveF32::new("VICTORY_REFLECT_STANDIN
 pub(crate) static REFLECT_SKYLIT: LiveBool = LiveBool::new("VICTORY_REFLECT_SKYLIT", || {
     std::env::var("VICTORY_REFLECT_SKYLIT").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
 });
+/// Indoor air and glass froxels over windows and open doors seen from inside
+/// (`crate::ambient`, `VICTORY_AMBIENT_WINDOW_AIR`; on by default, `0` or `off`
+/// disables). With the camera indoors, the room's air in front of a window kept
+/// the window's unshadowed light: a blinding white haze over windows seen from
+/// inside.
+pub(crate) static AMBIENT_WINDOW_AIR: LiveBool = LiveBool::new("VICTORY_AMBIENT_WINDOW_AIR", || {
+    std::env::var("VICTORY_AMBIENT_WINDOW_AIR").map_or(true, |v| !matches!(v.trim(), "0" | "off"))
+});
+
 /// Reflections and alpha froxels evaluate the outdoors/sky-lit gate per place
 /// from the smoothed local title diffuse light (`crate::ambient`,
 /// `VICTORY_AMBIENT_LOCAL_GATE`; on, `0` or `off`: whole-view median as before).
@@ -581,6 +596,20 @@ pub(crate) fn set_hud_corner(corner: HudCorner) {
     }
 }
 
+/// The cursor is hidden inside the window, except while the menu has the
+/// mouse (`VICTORY_HIDE_CURSOR` if set; else what the menu saved last; off
+/// by default). Saved when changed in the menu.
+pub(crate) static HIDE_CURSOR: LiveBool = LiveBool::new("VICTORY_HIDE_CURSOR", || {
+    match std::env::var_os("VICTORY_HIDE_CURSOR") {
+        Some(v) => v != "0",
+        None => crate::overlay::saved("hide_cursor").is_some_and(|v| v == "1"),
+    }
+});
+
+fn hide_cursor_changed() {
+    crate::overlay::save("hide_cursor", if HIDE_CURSOR.get() { "1" } else { "0" });
+}
+
 /// FSR frame generation (`crate::framegen`): `VICTORY_FSR_FRAMEGEN` if set;
 /// else what the menu saved last; off by default. It switches live once the
 /// swap chain is FFX's (made at the start when asked for and the DLL is
@@ -716,24 +745,24 @@ pub(crate) fn menu_opacity_changed() {
     crate::overlay::save("menu_opacity", &format!("{:.2}", MENU_OPACITY.get()));
 }
 
-/// F1 Menu logical width in points (`VICTORY_MENU_WIDTH` or saved `menu_width`, default 600).
+/// F1 Menu logical width in points (`VICTORY_MENU_WIDTH` or saved `menu_width`, default 780).
 pub(crate) static MENU_WIDTH: LiveF32 = LiveF32::new("VICTORY_MENU_WIDTH", || {
     env_f32("VICTORY_MENU_WIDTH")
         .or_else(|| crate::overlay::saved("menu_width")?.parse::<f32>().ok().filter(|v| v.is_finite()))
-        .filter(|v| (440.0..=920.0).contains(v))
-        .unwrap_or(600.0)
+        .filter(|v| (460.0..=1120.0).contains(v))
+        .unwrap_or(780.0)
 });
 
 pub(crate) fn menu_width_changed() {
     crate::overlay::save("menu_width", &format!("{:.0}", MENU_WIDTH.get()));
 }
 
-/// F1 Floating Window logical height in points (`VICTORY_MENU_HEIGHT` or saved `menu_height`, default 640).
+/// F1 Floating Window logical height in points (`VICTORY_MENU_HEIGHT` or saved `menu_height`, default 680).
 pub(crate) static MENU_HEIGHT: LiveF32 = LiveF32::new("VICTORY_MENU_HEIGHT", || {
     env_f32("VICTORY_MENU_HEIGHT")
         .or_else(|| crate::overlay::saved("menu_height")?.parse::<f32>().ok().filter(|v| v.is_finite()))
-        .filter(|v| (380.0..=1000.0).contains(v))
-        .unwrap_or(640.0)
+        .filter(|v| (380.0..=1040.0).contains(v))
+        .unwrap_or(680.0)
 });
 
 pub(crate) fn menu_height_changed() {
@@ -765,9 +794,9 @@ pub(crate) fn save_menu_pos(nx: f32, ny: f32) {
 }
 
 pub(crate) fn reset_menu_window() {
-    MENU_WIDTH.set(600.0);
+    MENU_WIDTH.set(780.0);
     menu_width_changed();
-    MENU_HEIGHT.set(640.0);
+    MENU_HEIGHT.set(680.0);
     menu_height_changed();
     MENU_OPACITY.set(0.96);
     menu_opacity_changed();
@@ -860,7 +889,7 @@ const fn number(value: &'static LiveF32, min: f32, max: f32, decimals: usize, un
 
 /// The switches the menu can change, in the order shown.
 pub(crate) fn entries() -> &'static [Entry] {
-    static ENTRIES: [Entry; 44] = [
+    static ENTRIES: &[Entry] = &[
         Entry {
             group: "Lighting",
             label: "Indirect light",
@@ -940,6 +969,13 @@ pub(crate) fn entries() -> &'static [Entry] {
         },
         Entry {
             group: "Lighting",
+            label: "Glass stripe debug",
+            description: "Diagnostic overlay for glass stripes (0=off, 1=solid magenta after TemporalResolveAlpha, 2=t58 prepass mask green/red, 3=solid cyan after UpscaleAlpha). Works with RT on or off.",
+            kind: number(&GLASS_DEBUG, 0.0, 3.0, 0, ""),
+            apply: None,
+        },
+        Entry {
+            group: "Lighting",
             label: "Water reflections",
             description: "Bounds sky reflections in covered water (under bridges, piers, indoor pools) using the same estimate and sky-lit test as opaque reflections. 0 keeps the title's.",
             kind: number(&REFLECT_WATER, 0.0, 3.0, 2, "×"),
@@ -999,6 +1035,13 @@ pub(crate) fn entries() -> &'static [Entry] {
             label: "Reflections: sky-lit test",
             description: "A view keeps the title's sky in its reflections (as out of doors) only where the game's own diffuse light is the sky's. Off: a room whose lamps light the screen, or with a window, may count as out of doors, and smooth surfaces there (eyes, glossy floors) reflect the sky.",
             kind: Kind::Bool(&REFLECT_SKYLIT),
+            apply: None,
+        },
+        Entry {
+            group: "Lighting",
+            label: "Window haze fix",
+            description: "Indoors, bounds the air and glass froxels in front of windows and open doors up to the window depth so windows seen from inside do not wear a blinding white haze. On by default (VICTORY_AMBIENT_WINDOW_AIR=0 disables).",
+            kind: Kind::Bool(&AMBIENT_WINDOW_AIR),
             apply: None,
         },
         Entry {
@@ -1117,15 +1160,22 @@ pub(crate) fn entries() -> &'static [Entry] {
             group: "Overlay",
             label: "Menu width",
             description: "Adjusts the width of the F1 menu (also resizable by dragging its edge). Remembered for future runs.",
-            kind: number(&MENU_WIDTH, 440.0, 920.0, 0, "px"),
+            kind: number(&MENU_WIDTH, 460.0, 1120.0, 0, "px"),
             apply: Some(menu_width_changed),
         },
         Entry {
             group: "Overlay",
             label: "Floating height",
             description: "Adjusts the height of the F1 menu when using Floating Window mode (also resizable by dragging its bottom edge or corner). Remembered for future runs.",
-            kind: number(&MENU_HEIGHT, 380.0, 1000.0, 0, "px"),
+            kind: number(&MENU_HEIGHT, 380.0, 1040.0, 0, "px"),
             apply: Some(menu_height_changed),
+        },
+        Entry {
+            group: "Overlay",
+            label: "Hide cursor",
+            description: "Hides the mouse cursor inside the game window. It still shows while the F1 drawer is open. Remembered for future runs.",
+            kind: Kind::Bool(&HIDE_CURSOR),
+            apply: Some(hide_cursor_changed),
         },
         Entry {
             group: "Overlay",
@@ -1170,7 +1220,7 @@ pub(crate) fn entries() -> &'static [Entry] {
             apply: Some(dof_changed),
         },
     ];
-    &ENTRIES
+    ENTRIES
 }
 
 /// The `VICTORY_*` variables of the environment, which the menu shows as
