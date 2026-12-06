@@ -1365,3 +1365,96 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 15:22:00.317 | 21.60 | 46.30 | 24.30 | 6.50 | 7.60 | 5685 |
 | 15:22:20.858 | 23.10 | 43.40 | 20.60 | 5.50 | 9.30 | 7562 |
 
+
+## pgo-record-pin
+
+- **Log:** `play-1796581628.log`
+- **Ventana:** 15:27:19.032 → 15:31:15.466 (3.9 min)
+- **Muestras:** 47 totales; 38 con draws ≥ 500; 38 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml; VICTORY_FRAME_INTERVAL_MS=0; VICTORY_BENCH_CLEAN_EXIT=1
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 26.80 / 22.40 / 26.24 |
+| Draws medios | 3772.34 |
+| prep / thin / idle | 17.31 / 5.72 / 6.62 ms |
+| prep/draw / thin/draw | 4.59 / 1.52 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 26.80 / 22.40 |
+| prep/draw / thin/draw limpio | 4.59 / 1.52 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4389 desde caché del driver, 0 recompiladas por el driver, 6 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3149 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 15:28:01.389 | 17.90 | 55.80 | 23.20 | 15.30 | 9.20 | 7900 |
+| 15:30:54.994 | 19.90 | 50.20 | 23.90 | 9.90 | 6.50 | 6449 |
+| 15:30:49.832 | 21.70 | 46.10 | 24.70 | 6.90 | 5.70 | 5420 |
+| 15:31:05.189 | 22.40 | 44.70 | 12.70 | 11.90 | 10.00 | 4785 |
+| 15:31:15.466 | 23.90 | 41.80 | 16.60 | 9.20 | 7.10 | 3543 |
+
+
+## pin2-pgo2b
+
+- **Log:** `play-1796582294.log`
+- **Ventana:** 15:38:23.260 → 15:42:12.122 (3.8 min)
+- **Muestras:** 45 totales; 41 con draws ≥ 500; 41 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 24.50 / 28.30 |
+| Draws medios | 5863.05 |
+| prep / thin / idle | 23.69 / 81.35 / 18.57 ms |
+| prep/draw / thin/draw | 4.04 / 13.87 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 30.00 / 25.40 |
+| prep/draw / thin/draw limpio | 2.06 / 0.31 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4416 desde caché del driver, 2 recompiladas por el driver, 8 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3543 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 15:38:47.368 | 0.20 | 4508.20 | 518.30 | 3267.30 | 13.10 | 20359 |
+| 15:41:51.671 | 21.10 | 47.30 | 20.90 | 8.60 | 9.00 | 8464 |
+| 15:42:07.006 | 21.70 | 46.20 | 20.60 | 6.50 | 8.40 | 8146 |
+| 15:38:52.520 | 24.40 | 41.00 | 12.10 | 11.00 | 14.40 | 11270 |
+| 15:38:57.652 | 24.50 | 40.90 | 3.30 | 6.70 | 28.80 | 988 |
+
+
+## pin2-pgo2b-2
+
+- **Log:** `play-1796582556.log`
+- **Ventana:** 15:42:45.504 → 15:46:33.932 (3.8 min)
+- **Muestras:** 45 totales; 41 con draws ≥ 500; 40 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 24.70 / 28.38 |
+| Draws medios | 3826.78 |
+| prep / thin / idle | 13.26 / 12.88 / 19.25 ms |
+| prep/draw / thin/draw | 3.47 / 3.37 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 30.00 / 24.70 |
+| prep/draw / thin/draw limpio | 3.08 / 0.22 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4392 desde caché del driver, 6 recompiladas por el driver, 3 creadas desde caché, **0 frescas** (0.00 s, la más larga 0.00 ms) |
+| First binds | 3481 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 15:43:08.815 | 1.40 | 695.20 | 62.60 | 481.70 | 29.50 | 1392 |
+| 15:43:19.028 | 21.70 | 46.00 | 6.80 | 1.70 | 22.80 | 1440 |
+| 15:46:08.337 | 22.50 | 44.40 | 25.40 | 3.40 | 7.40 | 5839 |
+| 15:43:13.889 | 24.60 | 40.70 | 12.80 | 9.10 | 8.50 | 8224 |
+| 15:46:33.932 | 24.70 | 40.50 | 20.10 | 4.60 | 8.80 | 5424 |
+

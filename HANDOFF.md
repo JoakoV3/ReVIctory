@@ -21,9 +21,9 @@ El problema original: **lag severo en mundo abierto** aunque se baje la calidad.
 - **Upstream:** https://github.com/ReTerryDavis/ReVIctory
 - **Fork:** https://github.com/JoakoV3/ReVIctory
 - **Rama local:** `integration`, trackeando `fork/integration`
-- **HEAD:** `e6c8218 gpu: keep the view mirror caches' room when begun anew`
-- **Fork ya pusheado:** `d29cbde`
-- **Exe:** `C:\Games\ReVIctory-Src\target\release\victory.exe` (111.734.272 bytes, 2026-12-05 02:24:39)
+- **HEAD:** `2bf5ad7 perf: pin the bench route, redo PGO on the synced tree; review larp-amd`
+- **Fork ya pusheado:** `2bf5ad7` (sync a `origin/main` `dff5d31` + #175/#190/#173/#198)
+- **Exe:** `C:\Games\ReVIctory-Src\target\release\victory.exe` (114.404.352 B, PGO con perfil de ruta fija; backups `victory.pgo2a.exe`, `victory.batch1.exe`, `victory.sync.exe`)
 
 ### Build
 
@@ -396,6 +396,17 @@ cargo build --release -p victory
 
 # prueba
 .\test-run.ps1 -Name order0 -Set 'VICTORY_THIN_ORDER=0'
+
+# bench determinista (teleport + rumbos fijos, espera 150 s)
+.\test-run.ps1 -Name bench -Set 'VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml'
+
+# rehacer PGO (perfil nuevo; el bench debe salir con escritura de .profraw)
+#   1) parchear bench.rs Exit para llamar __llvm_profile_write_file() con
+#      VICTORY_BENCH_CLEAN_EXIT=1, build -Cprofile-generate=target\pgo-data2
+#   2) grabar: .\test-run.ps1 -Name pgo-record -Exe target\release\victory.exe `
+#        -Set 'VICTORY_BENCH=...bench-cruise-wait.toml','VICTORY_FRAME_INTERVAL_MS=0','VICTORY_BENCH_CLEAN_EXIT=1'
+#   3) revertir bench.rs; llvm-profdata merge; build -Cprofile-use=... --target-dir target\fullrelease
+#   4) copiar target\fullrelease\release\victory.exe a target\release\victory.exe y validar
 
 # análisis
 $l = (Get-ChildItem "$env:LOCALAPPDATA\revictory\logs" -Filter 'play-*.log' |

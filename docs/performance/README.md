@@ -269,6 +269,13 @@ de la tabla de arriba.
     están en el árbol. Heap de 1M views, BVH fences y DSP gain no aplican
     (replacement shaders/RT off/audio). Se deja #205 pendiente: sin crashes,
     cuesta re-traducción + warm completos.
+30. **PGO re-grabado sobre la ruta fija (el build activo)**: con el perfil
+    viejo daba solo +1,4 % (24,62/24,42 vs 24,28/24,09); grabando el perfil en
+    la ruta fija (uncapped, `VICTORY_BENCH_CLEAN_EXIT=1`) sube a
+    **26,60/25,53 y 25,97/26,11** (+7–8 % en la zona densa). Perfil en
+    `target\pgo-data2\merged.profdata`, build `target\fullrelease`; exe activo
+    114.404.352 B. Backups: `victory.pgo2a.exe` (perfil viejo),
+    `victory.batch1.exe` (sin PGO), `victory.sync.exe`.
 
 ## Próximas pruebas
 
