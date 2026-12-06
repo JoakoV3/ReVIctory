@@ -1,5 +1,6 @@
 # The builtin "cruise" scene with a long settle before the spots, so the
-# startup pipeline precompile finishes before anything is measured.
+# startup pipeline precompile finishes before anything is measured, and a
+# fixed start pose and glide heading so two runs cover the same street.
 auto_exit = false
 
 [[step]]
@@ -13,16 +14,24 @@ settle_s = 16.0
 type = "wait"
 seconds = 150.0
 
+# Start every run from the same dense street corner, whatever the last save
+# left behind, and hold the heading: the free-player nudge used to turn the
+# ped a little differently each time and the glides went elsewhere.
+[[step]]
+type = "teleport"
+name = "pin"
+x = -2558.78
+y = -5932.23
+z = 3.40
+heading = 190.1
+exit_vehicle = true
+free_move_s = 0.5
+
 [[step]]
 type = "env"
 hour = 12
 minute = 0
 weather = 0
-
-[[step]]
-type = "free_player"
-exit_vehicle = true
-nudge_s = 1.0
 
 [[step]]
 type = "measure"
@@ -33,25 +42,29 @@ seconds = 10.0
 [[step]]
 type = "glide"
 name = "cruise_out"
+x = -2558.78
+y = -5932.23
+z = 3.40
+heading = 190.1
 z_offset = 8.0
 speed = 30.0
 seconds = 15.0
 settle_s = 0.5
 measure = true
 exit_vehicle = true
-nudge_s = 1.0
+free_move_s = 0.0
 
 [[step]]
 type = "glide"
 name = "cruise_back"
-heading_offset = 180.0
+heading = 10.1
 z_offset = 0.0
 speed = 30.0
 seconds = 15.0
 settle_s = 0.5
 measure = true
 exit_vehicle = false
-nudge_s = 0.0
+free_move_s = 0.0
 
 [[step]]
 type = "exit"

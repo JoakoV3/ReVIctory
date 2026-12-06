@@ -1304,3 +1304,64 @@ Generado por `tools/record-run.ps1`. Cada sección son las mismas métricas para
 | 14:20:57.513 | 25.90 | 38.70 | 18.20 | 8.70 | 3.60 | 5104 |
 | 14:20:52.370 | 29.00 | 34.50 | 13.40 | 2.80 | 12.10 | 2596 |
 
+## pin2-batch1
+
+- **Log:** `play-1796580863.log`
+- **Ventana:** 15:14:32.517 → 15:18:21.488 (3.8 min)
+- **Muestras:** 45 totales; 40 con draws ≥ 500; 37 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 25.50 / 29.19 |
+| Draws medios | 3822.24 |
+| prep / thin / idle | 11.86 / 1.08 / 18.52 ms |
+| prep/draw / thin/draw | 3.10 / 0.28 µs |
+| Hitches ≥100 ms | 0 |
+| FPS p50 / p10 limpio | 30.00 / 25.50 |
+| prep/draw / thin/draw limpio | 3.10 / 0.28 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4390 desde caché del driver, 5 recompiladas por el driver, 5 creadas desde caché, **1 frescas** (0.80 s, la más larga 807.00 ms) |
+| First binds | 3497 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 15:17:55.899 | 20.40 | 48.90 | 23.40 | 10.20 | 8.10 | 5608 |
+| 15:18:16.358 | 20.70 | 48.20 | 19.90 | 7.00 | 10.60 | 7976 |
+| 15:15:06.560 | 21.80 | 45.90 | 5.70 | 1.50 | 25.40 | 982 |
+| 15:18:01.006 | 21.90 | 45.60 | 22.20 | 8.90 | 8.50 | 7889 |
+| 15:15:01.432 | 24.50 | 40.80 | 16.30 | 12.00 | 6.10 | 8314 |
+
+
+## pin2-pgo2
+
+- **Log:** `play-1796581107.log`
+- **Ventana:** 15:18:37.140 → 15:22:26.062 (3.8 min)
+- **Muestras:** 45 totales; 41 con draws ≥ 500; 41 con `pipe=0`
+- **Notas:** VICTORY_BENCH=C:\Games\ReVIctory-Src\tools\bench-cruise-wait.toml
+
+| Métrica | Valor |
+|---|---:|
+| FPS p50 / p10 / medio | 30.00 / 23.10 / 28.23 |
+| Draws medios | 3898.71 |
+| prep / thin / idle | 12.59 / 5.65 / 19.00 ms |
+| prep/draw / thin/draw | 3.23 / 1.45 µs |
+| Hitches ≥100 ms | 1 |
+| FPS p50 / p10 limpio | 30.00 / 25.10 |
+| prep/draw / thin/draw limpio | 3.06 / 0.28 µs |
+| GPU | 0.00 ms |
+| Pipelines | 4389 desde caché del driver, 5 recompiladas por el driver, 5 creadas desde caché, **2 frescas** (0.50 s, la más larga 228.00 ms) |
+| First binds | 3461 |
+
+**Peores frames:**
+
+| Hora | FPS | ms | prep | thin | idle | draws |
+|---|---:|---:|---:|---:|---:|---:|
+| 15:19:00.945 | 3.50 | 284.30 | 28.40 | 186.90 | 27.80 | 515 |
+| 15:22:05.457 | 18.00 | 55.40 | 24.20 | 3.90 | 10.30 | 7761 |
+| 15:19:11.240 | 21.30 | 47.00 | 7.40 | 3.60 | 24.00 | 1727 |
+| 15:22:00.317 | 21.60 | 46.30 | 24.30 | 6.50 | 7.60 | 5685 |
+| 15:22:20.858 | 23.10 | 43.40 | 20.60 | 5.50 | 9.30 | 7562 |
+

@@ -250,6 +250,25 @@ de la tabla de arriba.
     `prep/draw` 3,57 vs 3,48 µs, `thin/draw` 0,22 vs 0,37 µs. Arranque: 3.611
     pipelines desde la biblioteca en 2,3 s (antes 3.480 en 14,6 s). Sin
     regresión; se queda.
+28. **PGO rehecho sobre el árbol nuevo** (`target\pgo-data\merged.profdata`,
+    `target\fullrelease`, exe activo 114,4 MB; backup `victory.batch1.exe`).
+    Bench con ruta fijada (`teleport` + headings fijos en
+    `tools/bench-cruise-wait.toml`; antes la ruta derivaba con el autosave y
+    los draws variaban 3.6k–6.5k): `spawn_idle` 30,00/30,00, `cruise_out`
+    24,28 → **24,62**, `cruise_back` 24,09 → **24,42**, `prep/draw` limpio
+    3,10 → 3,06 µs. ~+1,4 % en movimiento (menos que el +2 fps del PGO viejo,
+    cuyo perfil se grabó con el bench uncapped de 6.600 draws). La salida del
+    bench escribe el `.profraw` con `VICTORY_BENCH_CLEAN_EXIT=1` +
+    `__llvm_profile_write_file()` (parche temporal, revertido).
+29. **Revisión de `iceboerg00/larp-amd`**: lo único aplicable es
+    `heap_first_lane` (= PR #205) para el "device removed" de RDNA 2; su rama
+    `strides-keep` avisa que en compute hay que dejarlo solo donde el índice
+    es non-uniform (rompía efectos de daño/cutscenes). `LARP_QUAD_LIVE` lo
+    retiraron (personajes "solo el pelo"). Fallbacks wave64/WaveSize(32),
+    LUT/decoration sin budget-drop, indirect sin llenar y strides retenidos ya
+    están en el árbol. Heap de 1M views, BVH fences y DSP gain no aplican
+    (replacement shaders/RT off/audio). Se deja #205 pendiente: sin crashes,
+    cuesta re-traducción + warm completos.
 
 ## Próximas pruebas
 
