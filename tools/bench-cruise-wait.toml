@@ -1,0 +1,57 @@
+# The builtin "cruise" scene with a long settle before the spots, so the
+# startup pipeline precompile finishes before anything is measured.
+auto_exit = false
+
+[[step]]
+type = "wait_world"
+press_a = true
+timeout_s = 180.0
+settle_s = 16.0
+
+# Let the host pipeline precompile and streaming settle (pipe=0 making).
+[[step]]
+type = "wait"
+seconds = 150.0
+
+[[step]]
+type = "env"
+hour = 12
+minute = 0
+weather = 0
+
+[[step]]
+type = "free_player"
+exit_vehicle = true
+nudge_s = 1.0
+
+[[step]]
+type = "measure"
+name = "spawn_idle"
+settle_s = 4.0
+seconds = 10.0
+
+[[step]]
+type = "glide"
+name = "cruise_out"
+z_offset = 8.0
+speed = 30.0
+seconds = 15.0
+settle_s = 0.5
+measure = true
+exit_vehicle = true
+nudge_s = 1.0
+
+[[step]]
+type = "glide"
+name = "cruise_back"
+heading_offset = 180.0
+z_offset = 0.0
+speed = 30.0
+seconds = 15.0
+settle_s = 0.5
+measure = true
+exit_vehicle = false
+nudge_s = 0.0
+
+[[step]]
+type = "exit"
